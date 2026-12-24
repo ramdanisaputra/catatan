@@ -594,10 +594,7 @@
         return false;
       }
     });
-
-    // Ganti _ep dengan btoa('https://script.google.com/macros/s/DEPLOYMENT_ID_KAMU/exec')
-    const _ep = 'aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J4QUJjaHRLd0NvSVpaMmcxY1BmWFBEN1paa3BOOE15R0JlQWloTEJIY2o1V0t4TXJNUkJvZHk4a1lKOGYxUmhkeXEvZXhlYw==';
-    const API_URL = atob(_ep);
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxABchtKhCoIZZ2g1cPfXPD7ZZkpN8MyGBeAihLBHcj5WKxMrMRRody8kYJ8f1Rhdyq/exec';
 
     let appPin = sessionStorage.getItem('dq_pin') || '';
     let activeFileId = localStorage.getItem('dq_file_id') || '';
