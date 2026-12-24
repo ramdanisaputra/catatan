@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Donquihote Studio</title>
+  <title>Donquihote Studio | Finance</title>
+  <link rel="icon" type="image/png" href="./White_Logo_Final_wtext_.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -37,9 +38,13 @@
   <!-- PIN Lock Overlay -->
   <div id="pinOverlay" class="fixed inset-0 z-[100] bg-[#0b1f3a] flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center space-y-4">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-xl">D</div>
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-[#0b1f3a] p-2 flex items-center justify-center shadow-md">
+        <img id="pinLogo" src="./White_Logo_Final_wtext_.png" alt="Donquihote Studio" class="w-full h-full object-contain"
+          onerror="this.classList.add('hidden'); document.getElementById('pinLogoFallback').classList.remove('hidden');" />
+        <span id="pinLogoFallback" class="hidden text-white font-extrabold text-xl">D</span>
+      </div>
       <div>
-        <h2 class="font-bold text-[#0b1f3a] text-lg">Donquihote Studio</h2>
+        <h2 class="font-bold text-[#0b1f3a] text-lg">Donquihote Studio | Finance</h2>
         <p class="text-xs text-slate-500 mt-0.5">Masukkan PIN untuk membuka dashboard</p>
       </div>
       <form onsubmit="unlockApp(event)" class="space-y-3">
@@ -58,8 +63,9 @@
   <!-- Mobile Top Header -->
   <header class="lg:hidden sticky top-0 z-30 w-full bg-[#0b1f3a] text-white px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-md">
     <div class="flex items-center gap-2 min-w-0">
-      <img id="mobLogo" src="" alt="Logo" class="w-8 h-8 p-1 rounded-xl object-contain bg-white/10 hidden shrink-0" />
-      <div id="mobLogoFallback" class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0">D</div>
+      <img id="mobLogo" src="./White_Logo_Final_wtext_.png" alt="Logo" class="h-8 max-w-[96px] p-1 rounded-xl object-contain bg-white/10 shrink-0"
+        onerror="this.classList.add('hidden'); document.getElementById('mobLogoFallback').classList.remove('hidden');" />
+      <div id="mobLogoFallback" class="hidden w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0">D</div>
       <select id="mobYearSelect" onchange="switchYear(this.value)"
         class="bg-white/10 text-white text-xs font-bold rounded-lg px-2 py-1.5 border border-white/20 focus:outline-none max-w-[130px]">
         <option value="">Memuat...</option>
@@ -75,11 +81,12 @@
   <aside class="hidden lg:flex w-64 bg-[#0b1f3a] text-white flex-col shrink-0 shadow-xl">
     <div class="px-5 py-6 border-b border-white/10 space-y-3">
       <div class="flex items-center gap-3">
-        <img id="deskLogo" src="" alt="Logo" class="w-11 h-11 p-1.5 rounded-xl object-contain bg-white/10 hidden shrink-0" />
-        <div id="deskLogoFallback" class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-base shrink-0">D</div>
+        <img id="deskLogo" src="./White_Logo_Final_wtext_.png" alt="Logo" class="h-11 max-w-[128px] p-1.5 rounded-xl object-contain bg-white/10 shrink-0"
+          onerror="this.classList.add('hidden'); document.getElementById('deskLogoFallback').classList.remove('hidden');" />
+        <div id="deskLogoFallback" class="hidden w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-base shrink-0">D</div>
         <div class="min-w-0">
           <span class="font-bold text-white tracking-tight block leading-tight">Donquihote Studio</span>
-          <p id="sheetTitleLabel" class="text-[11px] text-blue-200/80 mt-0.5 truncate">Multi-Year Finance</p>
+          <p id="sheetTitleLabel" class="text-[11px] text-blue-200/80 mt-0.5 truncate">Finance</p>
         </div>
       </div>
 
@@ -279,7 +286,7 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 2: RINCIAN PER BULAN (DROPDOWN) ==================== -->
+    <!-- ==================== PAGE 2: RINCIAN PER BULAN ==================== -->
     <section id="page-monthly" class="hidden space-y-4 w-full min-w-0">
       <div class="bg-white rounded-2xl border border-blue-100 p-3 shadow-sm flex items-center gap-2">
         <button type="button" onclick="stepMonth(-1)" aria-label="Bulan sebelumnya"
@@ -575,7 +582,6 @@
   </div>
 
   <script>
-    // Proteksi dasar terhadap klik kanan & shortcut DevTools / View Source
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('keydown', function (e) {
       const k = (e.key || '').toLowerCase();
@@ -589,7 +595,8 @@
       }
     });
 
-    const _ep = 'aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J4QUJjaHRLaENvSVpaMmcxY1BmWFBEN1paa3BOOE15R0JlQWloTEJIY2o1V0t4TXJNUlJvZHk4a1lKOGYxUmhkeXEvZXhlYw==';
+    // Ganti _ep dengan btoa('https://script.google.com/macros/s/DEPLOYMENT_ID_KAMU/exec')
+    const _ep = 'aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J4QUJjaHRLd0NvSVpaMmcxY1BmWFBEN1paa3BOOE15R0JlQWloTEJIY2o1V0t4TXJNUkJvZHk4a1lKOGYxUmhkeXEvZXhlYw==';
     const API_URL = atob(_ep);
 
     let appPin = sessionStorage.getItem('dq_pin') || '';
@@ -611,7 +618,13 @@
           payload
         })
       });
-      const json = await res.json();
+      const text = await res.text();
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch (_) {
+        throw new Error('RES_NOT_JSON: ' + text.slice(0, 140));
+      }
       if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan pada server.');
       return json.data;
     }
@@ -631,9 +644,14 @@
         document.getElementById('pinOverlay').classList.add('hidden');
         await loadData();
       } catch (err) {
-        errEl.textContent = (err.message && err.message.includes('CONFIG_ERROR'))
-          ? 'Script Property APP_PIN belum diset.'
-          : 'PIN salah. Coba lagi.';
+        const msg = err && err.message ? err.message : String(err);
+        if (msg.includes('CONFIG_ERROR')) {
+          errEl.textContent = 'Script Property APP_PIN belum diset.';
+        } else if (msg.includes('UNAUTHORIZED')) {
+          errEl.textContent = 'PIN salah (ditolak Apps Script). Cek APP_PIN & versi deploy.';
+        } else {
+          errEl.textContent = 'Gagal verifikasi: ' + msg;
+        }
         errEl.classList.remove('hidden');
         document.getElementById('pinInput').value = '';
         document.getElementById('pinInput').focus();
@@ -733,16 +751,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function applyLogo(url) {
-      if (!url) return;
-      ['deskLogo', 'mobLogo'].forEach(id => {
-        const img = document.getElementById(id);
-        const fb = document.getElementById(id + 'Fallback');
-        img.src = url;
-        img.onload = () => { img.classList.remove('hidden'); fb.classList.add('hidden'); };
-      });
-    }
-
     async function loadData() {
       setLoading(true, 'Memuat data dari Google Sheets...');
       try {
@@ -761,7 +769,6 @@
       setLoading(false);
 
       syncYearSelects(data.availableFiles || [], activeFileId);
-      applyLogo(data.settings.logoUrl);
       document.getElementById('sheetTitleLabel').textContent = data.settings.sheetTitle;
       document.getElementById('sideSheetLink').href = data.settings.sheetUrl;
       document.getElementById('mobSheetLink').href = data.settings.sheetUrl;
@@ -893,7 +900,7 @@
               <span class="font-bold text-sm text-[#0b1f3a] mr-1">${fmtRp(item.nominal)}</span>
               <button onclick="recordOneFixed(${item.row}, '${item.nama.replace(/'/g, "\\'")}', ${item.nominal})" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100">Catat</button>
               <button onclick='editFixed(${JSON.stringify(item)})' class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">Ubah</button>
-              <button onclick="removeFixed(${item.row})" class="px-2 py-1.5 text-[11px] font-semibold rounded-lg text-rose-600 hover:bg-rose-50">Hapus</button>
+              <button onclick="removeFixed(${item.row})" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-rose-600 hover:bg-rose-50">Hapus</button>
             </div>
           </div>`;
       }).join('');
@@ -1287,7 +1294,7 @@
         await apiCall('verifyPin', {}, appPin);
         document.getElementById('pinOverlay').classList.add('hidden');
         loadData();
-      } catch (e) {
+      } catch (_) {
         lockApp();
       }
     })();
