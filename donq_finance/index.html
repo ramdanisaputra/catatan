@@ -379,7 +379,9 @@
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Default</label>
-              <input id="fxNominal" type="number" min="1" required placeholder="15000" class="w-full rounded-xl border border-blue-200 px-3 py-2" />
+              <input id="fxNominal" type="text" inputmode="numeric" required autocomplete="off"
+                oninput="this.value = formatRupiahInput(this.value)" placeholder="15.000"
+                class="w-full rounded-xl border border-blue-200 px-3 py-2" />
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Akun Pembayaran</label>
@@ -560,7 +562,9 @@
               <option value="IDR">IDR (Rp)</option>
               <option value="USD">USD ($)</option>
             </select>
-            <input id="fNominal" type="number" step="1" min="0.01" required oninput="updateCurrencyHint()" placeholder="Contoh: 150000" class="flex-1 min-w-0 rounded-xl border border-blue-200 px-3 py-2" />
+            <input id="fNominal" type="text" inputmode="numeric" required autocomplete="off"
+              oninput="formatNominalInput(this)" placeholder="Contoh: 150.000"
+              class="flex-1 min-w-0 rounded-xl border border-blue-200 px-3 py-2" />
           </div>
           <p id="currencyHint" class="text-[11px] text-blue-600 mt-1 hidden"></p>
         </div>
@@ -697,6 +701,26 @@
     const fmtUsd = (n) => new Intl.NumberFormat('en-US', {
       style: 'currency', currency: 'USD', minimumFractionDigits: 2
     }).format(n || 0);
+
+    function formatRupiahInput(val) {
+      const digits = String(val || '').replace(/\D/g, '');
+      if (!digits) return '';
+      return Number(digits).toLocaleString('id-ID');
+    }
+
+    function parseRupiahInput(val) {
+      return Number(String(val || '').replace(/\./g, '').replace(/[^0-9-]/g, '')) || 0;
+    }
+
+    function formatNominalInput(el) {
+      const cur = document.getElementById('fCurrency').value;
+      if (cur === 'IDR') {
+        el.value = formatRupiahInput(el.value);
+      } else {
+        el.value = el.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+      }
+      updateCurrencyHint();
+    }
 
     function setLoading(show, text = 'Memuat data dari Google Sheets...') {
       document.getElementById('loadingText').textContent = text;
@@ -913,7 +937,7 @@
       document.getElementById('fxRow').value = item.row;
       document.getElementById('fxNama').value = item.nama;
       document.getElementById('fxKategori').value = item.kategori;
-      document.getElementById('fxNominal').value = item.nominal;
+      document.getElementById('fxNominal').value = formatRupiahInput(item.nominal);
       document.getElementById('fxAkun').value = item.akun;
       document.getElementById('fxAktif').checked = item.aktif;
     }
@@ -929,11 +953,16 @@
     async function submitFixedCost(e) {
       e.preventDefault();
       try {
+        const cleanFxNominal = parseRupiahInput(document.getElementById('fxNominal').value);
+        if (cleanFxNominal <= 0) {
+          alert('Nominal harus lebih dari 0.');
+          return;
+        }
         await apiCall('saveFixedCost', {
           row: document.getElementById('fxRow').value,
           nama: document.getElementById('fxNama').value,
           kategori: document.getElementById('fxKategori').value,
-          nominal: document.getElementById('fxNominal').value,
+          nominal: cleanFxNominal,
           akun: document.getElementById('fxAkun').value,
           aktif: document.getElementById('fxAktif').checked
         });
@@ -972,7 +1001,7 @@
     async function recordOneFixed(row, nama, defaultNom) {
       const input = prompt(`Catat "${nama}" untuk bulan ini.\nUbah nominal jika berbeda:`, defaultNom);
       if (input === null) return;
-      const val = Number(input);
+      const val = parseRupiahInput(input);
       if (isNaN(val) || val <= 0) { alert('Nominal tidak valid.'); return; }
       try {
         await apiCall('autoRecordMonthlyFixedCosts', { targetYm: null, overrideRow: row, overrideNominal: val });
@@ -995,7 +1024,7 @@
       const nomInput = document.getElementById('fNominal');
       const hint = document.getElementById('currencyHint');
       if (cur === 'USD') {
-        nomInput.step = '0.01';
+        nomInput.inputMode = 'decimal';
         nomInput.placeholder = 'Contoh: 150.50';
         const val = parseFloat(nomInput.value) || 0;
         const kurs = appState ? appState.settings.kursUsd : 17779;
@@ -1004,8 +1033,9 @@
           ? `≈ ${fmtRp(val * kurs)} (kurs PayPal ${fmtRp(kurs)}) • otomatis update saldo USD`
           : `Input dalam Dollar (otomatis dikonversi ke Rupiah & update saldo USD)`;
       } else {
-        nomInput.step = '1';
-        nomInput.placeholder = 'Contoh: 150000';
+        nomInput.inputMode = 'numeric';
+        nomInput.placeholder = 'Contoh: 150.000';
+        nomInput.value = formatRupiahInput(nomInput.value);
         hint.classList.add('hidden');
       }
     }
@@ -1229,7 +1259,7 @@
         document.getElementById('fNominal').value = t.nominalUsd;
       } else {
         document.getElementById('fCurrency').value = 'IDR';
-        document.getElementById('fNominal').value = t.nominal;
+        document.getElementById('fNominal').value = formatRupiahInput(t.nominal);
       }
 
       document.getElementById('fCatatan').value = t.rawCatatan !== undefined ? t.rawCatatan : (t.catatan || '');
@@ -1257,13 +1287,24 @@
       btn.disabled = true;
       btn.textContent = isEdit ? 'Mengupdate...' : 'Menyimpan...';
 
+      const cur = document.getElementById('fCurrency').value;
+      const rawNominalVal = document.getElementById('fNominal').value;
+      const cleanNominal = cur === 'IDR' ? parseRupiahInput(rawNominalVal) : (parseFloat(rawNominalVal) || 0);
+
+      if (cleanNominal <= 0) {
+        alert('Nominal harus lebih dari 0.');
+        btn.disabled = false;
+        btn.textContent = isEdit ? 'Update' : 'Simpan';
+        return;
+      }
+
       const payload = {
         tanggal: document.getElementById('fTanggal').value,
         tipe: document.getElementById('fTipe').value,
         kategori: document.getElementById('fKategori').value,
         akun: document.getElementById('fAkun').value,
-        mataUang: document.getElementById('fCurrency').value,
-        nominal: document.getElementById('fNominal').value,
+        mataUang: cur,
+        nominal: cleanNominal,
         catatan: document.getElementById('fCatatan').value,
         buktiUrl: document.getElementById('fBukti').value,
         inputOleh: document.getElementById('fOleh').value
