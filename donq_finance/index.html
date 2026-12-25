@@ -10,8 +10,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#101D38">
-<link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="theme-color" content="#0b1f3a">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
@@ -423,6 +423,7 @@
                 <th class="px-3 py-3">Catatan</th>
                 <th class="px-3 py-3">Akun</th>
                 <th class="px-4 py-3 text-right">Nominal</th>
+                <th class="px-3 py-3 text-center">Aksi</th>
               </tr>
             </thead>
             <tbody id="txBody" class="divide-y divide-slate-100"></tbody>
@@ -517,17 +518,18 @@
     </button>
   </nav>
 
-  <!-- Modal Input Transaksi -->
+  <!-- Modal Input / Edit Transaksi -->
   <div id="txModal" class="hidden fixed inset-0 z-50 bg-[#0b1f3a]/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
       <div class="px-5 py-4 border-b border-blue-50 flex items-center justify-between bg-blue-50/50">
         <div>
-          <h3 class="font-bold text-[#0b1f3a]">Catat Transaksi Biasa</h3>
+          <h3 id="txModalTitle" class="font-bold text-[#0b1f3a]">Catat Transaksi Biasa</h3>
           <p id="modalTargetYear" class="text-[11px] text-blue-600 font-medium">Target: -</p>
         </div>
         <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
       </div>
       <form id="txForm" onsubmit="submitTx(event)" class="p-5 space-y-3.5 text-sm">
+        <input id="fRow" type="hidden" />
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal</label>
@@ -1125,26 +1127,34 @@
 
       document.getElementById('mIncList').innerHTML = incs.length
         ? incs.map(t => `
-          <div class="px-4 py-3 flex items-center justify-between gap-3">
-            <div class="min-w-0">
+          <div class="px-4 py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
               <p class="text-sm font-medium text-slate-800 truncate">${t.catatan || t.kategori}</p>
               <p class="text-[11px] text-slate-400">${t.tanggal} • ${t.kategori}</p>
             </div>
-            <span class="text-sm font-semibold text-emerald-600 whitespace-nowrap">+${fmtRp(t.nominal)}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="text-sm font-semibold text-emerald-600 whitespace-nowrap mr-1">+${fmtRp(t.nominal)}</span>
+              <button onclick="editTx(${t.row})" title="Edit" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 text-xs">✏️</button>
+              <button onclick="deleteTx(${t.row})" title="Hapus" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs">🗑️</button>
+            </div>
           </div>`).join('')
         : '<p class="px-4 py-8 text-center text-xs text-slate-400">Tidak ada pemasukan di bulan ini.</p>';
 
       document.getElementById('mExpList').innerHTML = exps.length
         ? exps.map(t => `
-          <div class="px-4 py-3 flex items-center justify-between gap-3">
-            <div class="min-w-0">
+          <div class="px-4 py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
                 <p class="text-sm font-medium text-slate-800 truncate">${t.catatan || t.kategori}</p>
                 ${t.isFixed ? '<span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-blue-100 text-blue-700 shrink-0">RUTIN</span>' : ''}
               </div>
               <p class="text-[11px] text-slate-400">${t.tanggal} • ${t.kategori}</p>
             </div>
-            <span class="text-sm font-semibold text-rose-600 whitespace-nowrap">-${fmtRp(t.nominal)}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="text-sm font-semibold text-rose-600 whitespace-nowrap mr-1">-${fmtRp(t.nominal)}</span>
+              <button onclick="editTx(${t.row})" title="Edit" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 text-xs">✏️</button>
+              <button onclick="deleteTx(${t.row})" title="Hapus" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs">🗑️</button>
+            </div>
           </div>`).join('')
         : '<p class="px-4 py-8 text-center text-xs text-slate-400">Tidak ada pengeluaran di bulan ini.</p>';
     }
@@ -1178,9 +1188,13 @@
               </td>
               <td class="px-3 py-3 text-xs text-slate-500 whitespace-nowrap">${t.akun}</td>
               <td class="px-4 py-3 text-right font-semibold whitespace-nowrap ${isInc ? 'text-emerald-600' : 'text-rose-600'}">${isInc ? '+' : '-'}${fmtRp(t.nominal)}</td>
+              <td class="px-3 py-3 text-center whitespace-nowrap">
+                <button onclick="editTx(${t.row})" title="Edit" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50">✏️</button>
+                <button onclick="deleteTx(${t.row})" title="Hapus" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50">🗑️</button>
+              </td>
             </tr>`;
         }).join('')
-        : '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tidak ada transaksi cocok.</td></tr>';
+        : '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada transaksi cocok.</td></tr>';
     }
 
     function populateCategories() {
@@ -1190,39 +1204,99 @@
     }
 
     function openModal() {
+      document.getElementById('fRow').value = '';
+      document.getElementById('txModalTitle').textContent = 'Catat Transaksi Biasa';
+      document.getElementById('btnSubmit').textContent = 'Simpan';
       document.getElementById('fTanggal').valueAsDate = new Date();
       onAccountChange();
       document.getElementById('txModal').classList.remove('hidden');
     }
+
+    function editTx(row) {
+      if (!appState) return;
+      const t = appState.transactions.find(x => Number(x.row) === Number(row));
+      if (!t) return alert('Data baris tidak ditemukan.');
+
+      document.getElementById('fRow').value = t.row;
+      document.getElementById('fTanggal').value = t.tanggal;
+      document.getElementById('fTipe').value = t.tipe;
+      populateCategories();
+      document.getElementById('fKategori').value = t.kategori;
+      document.getElementById('fAkun').value = t.akun;
+
+      if (t.isUsd && t.nominalUsd > 0) {
+        document.getElementById('fCurrency').value = 'USD';
+        document.getElementById('fNominal').value = t.nominalUsd;
+      } else {
+        document.getElementById('fCurrency').value = 'IDR';
+        document.getElementById('fNominal').value = t.nominal;
+      }
+
+      document.getElementById('fCatatan').value = t.rawCatatan !== undefined ? t.rawCatatan : (t.catatan || '');
+      document.getElementById('fBukti').value = t.buktiUrl || '';
+      document.getElementById('fOleh').value = t.inputOleh || '';
+
+      document.getElementById('txModalTitle').textContent = 'Edit Transaksi';
+      document.getElementById('btnSubmit').textContent = 'Update';
+      updateCurrencyHint();
+      document.getElementById('txModal').classList.remove('hidden');
+    }
+
     function closeModal() {
       document.getElementById('txModal').classList.add('hidden');
       document.getElementById('txForm').reset();
+      document.getElementById('fRow').value = '';
       document.getElementById('currencyHint').classList.add('hidden');
     }
 
     async function submitTx(e) {
       e.preventDefault();
+      const row = document.getElementById('fRow').value;
+      const isEdit = Boolean(row);
       const btn = document.getElementById('btnSubmit');
-      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      btn.disabled = true;
+      btn.textContent = isEdit ? 'Mengupdate...' : 'Menyimpan...';
+
+      const payload = {
+        tanggal: document.getElementById('fTanggal').value,
+        tipe: document.getElementById('fTipe').value,
+        kategori: document.getElementById('fKategori').value,
+        akun: document.getElementById('fAkun').value,
+        mataUang: document.getElementById('fCurrency').value,
+        nominal: document.getElementById('fNominal').value,
+        catatan: document.getElementById('fCatatan').value,
+        buktiUrl: document.getElementById('fBukti').value,
+        inputOleh: document.getElementById('fOleh').value
+      };
+      if (isEdit) payload.row = Number(row);
+
       try {
-        await apiCall('addTransaction', {
-          tanggal: document.getElementById('fTanggal').value,
-          tipe: document.getElementById('fTipe').value,
-          kategori: document.getElementById('fKategori').value,
-          akun: document.getElementById('fAkun').value,
-          mataUang: document.getElementById('fCurrency').value,
-          nominal: document.getElementById('fNominal').value,
-          catatan: document.getElementById('fCatatan').value,
-          buktiUrl: document.getElementById('fBukti').value,
-          inputOleh: document.getElementById('fOleh').value
-        });
+        await apiCall(isEdit ? 'updateTransaction' : 'addTransaction', payload);
         allYearsCache = null;
         closeModal();
         loadData();
       } catch (err) {
         if (!handleAuthError(err)) alert('Error: ' + err.message);
       } finally {
-        btn.disabled = false; btn.textContent = 'Simpan';
+        btn.disabled = false;
+        btn.textContent = isEdit ? 'Update' : 'Simpan';
+      }
+    }
+
+    async function deleteTx(row) {
+      if (!appState) return;
+      const t = appState.transactions.find(x => Number(x.row) === Number(row));
+      if (!t) return alert('Data baris tidak ditemukan.');
+      if (!confirm(`Hapus transaksi "${t.catatan || t.kategori}" sebesar ${fmtRp(t.nominal)}?\nSaldo di Monthly_Recap akan otomatis disesuaikan.`)) return;
+
+      setLoading(true, 'Menghapus transaksi...');
+      try {
+        await apiCall('deleteTransaction', { row: Number(row) });
+        allYearsCache = null;
+        loadData();
+      } catch (err) {
+        setLoading(false);
+        if (!handleAuthError(err)) alert('Gagal menghapus: ' + err.message);
       }
     }
 
@@ -1300,11 +1374,11 @@
     })();
   </script>
   <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js');
-    });
-  }
-</script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
 </body>
 </html>
