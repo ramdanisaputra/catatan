@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jago Finance Tracker</title>
+  <meta name="theme-color" content="#101D38" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #101d38;
+      --muted: #64748b;
+      --accent: #ff914d;
+      --accent-soft: #fff2e8;
+      --green: #059669;
+      --red: #dc2626;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --warn-bg: #fef9c3;
+      --warn-border: #eab308;
+      --warn-text: #854d0e;
+      --shadow: 0 1px 3px rgba(16, 29, 56, 0.06);
+    }
+    * { box-sizing: border-box; font-family: 'Lexend', sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+      font-weight: 400;
+    }
+    .hidden { display: none !important; }
+    .container { max-width: 920px; margin: 0 auto; padding: 16px 16px 64px; }
+
+    /* PIN SCREEN */
+    .pin-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .pin-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .pin-card h1 { font-size: 20px; margin: 0 0 6px; font-weight: 600; color: var(--text); }
+    .pin-card p { font-size: 13px; color: var(--muted); margin: 0 0 22px; }
+
+    input, select, button {
+      font-size: 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 12px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--text); }
+    .pin-input {
+      width: 100%;
+      text-align: center;
+      letter-spacing: 6px;
+      font-size: 18px;
+      margin-bottom: 12px;
+      background: var(--surface-soft);
+    }
+    .btn {
+      cursor: pointer;
+      border: none;
+      font-weight: 500;
+      transition: opacity .15s, background .15s;
+    }
+    .btn:active { opacity: .8; }
+    .btn-primary { background: var(--text); color: #fff; width: 100%; padding: 12px; }
+    .btn-ghost { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+    .error-text { color: var(--red); font-size: 12px; margin-top: 10px; min-height: 16px; }
+
+    /* HEADER */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    header h2 { margin: 0; font-size: 20px; font-weight: 600; }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* FILTERS */
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .toggle-group {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .toggle-group button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      padding: 8px 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .toggle-group button.active {
+      background: var(--text);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) { .kpis { grid-template-columns: 1fr; } }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .kpi-value { font-size: 20px; font-weight: 600; }
+    .in { color: var(--green); }
+    .out { color: var(--red); }
+
+    /* CHART */
+    .chart-wrap {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+      align-items: start;
+    }
+    @media (max-width: 720px) { .chart-wrap { grid-template-columns: 1fr; } }
+    .cat-list { max-height: 240px; overflow-y: auto; }
+    .cat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .cat-row:last-child { border-bottom: none; }
+
+    /* TRANSACTIONS TOOLBAR */
+    .tx-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .tx-search { flex: 1; min-width: 180px; background: var(--surface-soft); }
+    .chip-warn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      cursor: pointer;
+    }
+    .chip-warn.active {
+      background: var(--warn-border);
+      color: #fff;
+    }
+
+    /* MONTH GROUP HEADER */
+    .month-group { margin-bottom: 18px; }
+    .month-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 6px 4px 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    /* TRANSACTION CARD */
+    .tx-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 8px;
+      transition: background .15s, border-color .15s;
+    }
+    .tx-card.incomplete {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+    .tx-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .tx-merchant { font-size: 14px; font-weight: 500; color: var(--text); }
+    .tx-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .tx-card.incomplete .tx-meta { color: var(--warn-text); }
+    .tx-amount { font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .tx-amount.neutral { color: var(--muted); }
+    .tx-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 9px;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+    .badge-kantor { background: var(--purple-soft); color: var(--purple); }
+    .badge-pribadi { background: var(--blue-soft); color: var(--blue); }
+    .badge-warn { background: #fde047; color: #713f12; font-weight: 500; }
+    .tx-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed rgba(100, 116, 139, 0.25);
+      flex-wrap: wrap;
+    }
+    .tx-card.incomplete .tx-actions { border-top-color: rgba(202, 138, 4, 0.35); }
+    .tx-actions select {
+      font-size: 12px;
+      padding: 5px 8px;
+      background: rgba(255,255,255,0.85);
+    }
+
+    /* MODAL EDIT */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(16, 29, 56, 0.2);
+    }
+    .modal h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .form-group input, .form-group select { width: 100%; }
+    .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+    /* TOAST */
+    .status-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 12px;
+      z-index: 80;
+      box-shadow: 0 8px 20px rgba(16, 29, 56, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR KUNCI PIN -->
+  <div id="pinScreen" class="pin-screen">
+    <div class="pin-card">
+      <h1>Jago Finance Tracker</h1>
+      <p>Masukkan Secret PIN untuk membuka dashboard</p>
+      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" placeholder="••••••" />
+      <button class="btn btn-primary" onclick="loginWithPin()">Buka Dashboard</button>
+      <div id="pinError" class="error-text"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD UTAMA -->
+  <div id="appScreen" class="container hidden">
+    <header>
+      <div>
+        <h2>Jago & Flip Tracker</h2>
+        <div id="subTitle" class="subtitle">Memuat data...</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost btn-sm" onclick="addNewYear()">+ Tahun</button>
+        <button class="btn btn-ghost btn-sm" onclick="syncGmailNow()">Tarik Email Baru</button>
+        <button class="btn btn-ghost btn-sm" onclick="lockApp()">Kunci</button>
+      </div>
+    </header>
+
+    <div class="filters">
+      <select id="yearFilter" onchange="onYearChange()"></select>
+      <select id="monthFilter" onchange="renderDashboard()">
+        <option value="ALL">Semua Bulan</option>
+      </select>
+      <select id="kantongFilter" onchange="renderDashboard()">
+        <option value="ALL">Semua Kantong</option>
+      </select>
+      <div class="toggle-group" id="milikToggle">
+        <button data-val="Pribadi" class="active" onclick="setMilikFilter('Pribadi')">Pribadi</button>
+        <button data-val="Kantor" onclick="setMilikFilter('Kantor')">Kantor</button>
+        <button data-val="ALL" onclick="setMilikFilter('ALL')">Semua</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="card">
+        <div class="kpi-label">Pemasukan (Flip)</div>
+        <div id="kpiIn" class="kpi-value in">Rp 0</div>
+        <div class="kpi-sub">Pemindahan antar-kantong tidak dihitung</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Pengeluaran Riil</div>
+        <div id="kpiOut" class="kpi-value out">Rp 0</div>
+        <div id="kpiOutCount" class="kpi-sub">0 transaksi</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Selisih (Net)</div>
+        <div id="kpiNet" class="kpi-value">Rp 0</div>
+        <div class="kpi-sub">Pemasukan dikurangi pengeluaran</div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="card" style="text-align:center;">
+        <div class="kpi-label" style="margin-bottom:10px;text-align:left;">Proporsi Pengeluaran</div>
+        <canvas id="catChart" height="200"></canvas>
+      </div>
+      <div class="card">
+        <div class="kpi-label" style="margin-bottom:8px">Ringkasan Kategori</div>
+        <div id="catList" class="cat-list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tx-toolbar">
+        <input id="searchInput" class="tx-search" type="text" placeholder="Cari merchant, detail, atau catatan..." oninput="renderDashboard()" />
+        <select id="sortSelect" onchange="renderDashboard()">
+          <option value="DESC">Urut: Terbaru</option>
+          <option value="ASC">Urut: Terlama</option>
+        </select>
+        <button id="warnFilterBtn" class="chip-warn" onclick="toggleWarnFilter()">
+          Perlu Cek: <span id="warnCount">0</span>
+        </button>
+      </div>
+      <div id="txList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT TRANSAKSI LENGKAP -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Edit Transaksi</h3>
+      <div class="form-group">
+        <label>Merchant / Penerima</label>
+        <input id="editMerchant" type="text" />
+      </div>
+      <div class="form-group">
+        <label>Detail</label>
+        <input id="editDetail" type="text" placeholder="Contoh: QRIS BCA / Top Up DANA" />
+      </div>
+      <div class="form-group">
+        <label>Kantong</label>
+        <input id="editKantong" type="text" placeholder="Contoh: Main Pocket / Debit Jago" />
+      </div>
+      <div class="form-group">
+        <label>Tipe Transaksi</label>
+        <select id="editTipe"></select>
+      </div>
+      <div class="form-group">
+        <label>Kategori</label>
+        <select id="editKategori"></select>
+      </div>
+      <div class="form-group">
+        <label>Kepemilikan</label>
+        <select id="editMilik" onchange="syncReimburseVisibility()">
+          <option value="Pribadi">Pribadi</option>
+          <option value="Kantor">Kantor</option>
+        </select>
+      </div>
+      <div class="form-group" id="editReimburseWrap">
+        <label>Status Reimburse (Kantor)</label>
+        <select id="editReimburse">
+          <option value="-">-</option>
+          <option value="Menunggu">Menunggu</option>
+          <option value="Lunas">Lunas</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Catatan</label>
+        <input id="editCatatan" type="text" placeholder="Catatan opsional" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" onclick="closeEditModal()">Batal</button>
+        <button class="btn btn-primary" style="width:auto;padding:9px 18px;" onclick="saveEditModal()">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="status-bar hidden"></div>
+
+  <script>
+    // TEMPEL URL WEB APP GAS KAMU DI SINI:
+    const GAS_API_URL = 'PASTE_URL_WEB_APP_GAS_DI_SINI';
+
+    const DEFAULT_TYPES = ['Pemasukan', 'Pengeluaran Riil', 'Transfer Internal', 'Tabungan / Investasi', 'Pajak Bank'];
+    const BULAN_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+    let state = {
+      pin: sessionStorage.getItem('jago_tracker_pin') || '',
+      year: '',
+      years: [],
+      categories: [],
+      types: DEFAULT_TYPES,
+      transactions: [],
+      milikFilter: 'Pribadi',
+      onlyIncomplete: false,
+      editingId: null,
+      chart: null
+    };
+
+    const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+
+    function normalizeMonthKey(rawBulan, rawTanggal) {
+      if (rawBulan && /^\d{4}-\d{2}/.test(String(rawBulan))) {
+        return String(rawBulan).substring(0, 7);
+      }
+      if (rawTanggal && /^\d{4}-\d{2}/.test(String(rawTanggal))) {
+        return String(rawTanggal).substring(0, 7);
+      }
+      const d = new Date(rawBulan || rawTanggal);
+      if (!isNaN(d.getTime())) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+      return 'Lainnya';
+    }
+
+    function formatMonthLabel(ym) {
+      const m = /^(\d{4})-(\d{2})$/.exec(ym);
+      if (!m) return ym;
+      return (BULAN_ID[parseInt(m[2], 10) - 1] || m[2]) + ' ' + m[1];
+    }
+
+    function isIncomplete(tx) {
+      const hay = [tx.kategori, tx.detail, tx.kantong].join(' ').toLowerCase();
+      return hay.includes('perlu cek') || hay.includes('cek platform') || hay.includes('cek nama');
+    }
+
+    function showToast(msg, ms = 2500) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), ms);
+    }
+
+    async function callApi(payload) {
+      if (!GAS_API_URL || GAS_API_URL.includes('PASTE_URL')) {
+        throw new Error('Isi GAS_API_URL di index.html terlebih dahulu.');
+      }
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, pin: state.pin })
+      });
+      return res.json();
+    }
+
+    async function loginWithPin() {
+      const input = document.getElementById('pinInput').value.trim();
+      const errEl = document.getElementById('pinError');
+      errEl.textContent = '';
+      if (!input) { errEl.textContent = 'PIN wajib diisi.'; return; }
+      state.pin = input;
+      try {
+        errEl.textContent = 'Memeriksa PIN...';
+        const data = await callApi({ action: 'getData' });
+        if (!data.ok) {
+          state.pin = '';
+          errEl.textContent = data.error || 'PIN salah.';
+          return;
+        }
+        sessionStorage.setItem('jago_tracker_pin', state.pin);
+        document.getElementById('pinScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+        hydrateData(data);
+      } catch (err) {
+        state.pin = '';
+        errEl.textContent = err.message;
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem('jago_tracker_pin');
+      state.pin = '';
+      document.getElementById('pinInput').value = '';
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('pinScreen').classList.remove('hidden');
+    }
+
+    function hydrateData(data) {
+      state.years = data.years || [];
+      state.year = data.year;
+      state.categories = data.categories || [];
+      state.types = data.types || DEFAULT_TYPES;
+      state.transactions = (data.transactions || []).map(t => ({
+        ...t,
+        bulan: normalizeMonthKey(t.bulan, t.tanggal)
+      }));
+
+      // Tahun
+      const yf = document.getElementById('yearFilter');
+      yf.innerHTML = state.years.map(y => `<option value="${y}" ${y === state.year ? 'selected' : ''}>Tahun ${y}</option>`).join('');
+
+      // Bulan (rapi: "Desember 2026", bukan GMT)
+      const months = [...new Set(state.transactions.map(t => t.bulan))].filter(Boolean).sort().reverse();
+      const mf = document.getElementById('monthFilter');
+      const prevM = mf.value;
+      mf.innerHTML = `<option value="ALL">Semua Bulan</option>` +
+        months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+      if (months.includes(prevM)) mf.value = prevM;
+
+      // Kantong (otomatis dari data)
+      const kantongs = [...new Set(state.transactions.map(t => t.kantong).filter(Boolean))].sort();
+      const kf = document.getElementById('kantongFilter');
+      const prevK = kf.value;
+      kf.innerHTML = `<option value="ALL">Semua Kantong</option>` +
+        kantongs.map(k => `<option value="${k}">${k}</option>`).join('');
+      if (kantongs.includes(prevK)) kf.value = prevK;
+
+      document.getElementById('subTitle').textContent = `Jago_Finance_${state.year} • ${state.transactions.length} transaksi`;
+      renderDashboard();
+    }
+
+    async function onYearChange() {
+      const y = document.getElementById('yearFilter').value;
+      showToast('Memuat tahun ' + y + '...');
+      const data = await callApi({ action: 'getData', year: y });
+      if (data.ok) hydrateData(data);
+      else showToast(data.error || 'Gagal memuat tahun.');
+    }
+
+    async function addNewYear() {
+      const y = prompt('Masukkan tahun baru (4 digit, contoh: 2027):');
+      if (!y) return;
+      showToast('Menyiapkan Jago_Finance_' + y + '...');
+      const res = await callApi({ action: 'createYear', year: y.trim() });
+      showToast(res.message || res.error || 'Selesai.');
+      if (res.ok) {
+        const data = await callApi({ action: 'getData', year: y.trim() });
+        if (data.ok) hydrateData(data);
+      }
+    }
+
+    async function syncGmailNow() {
+      showToast('Mengecek email baru Jago & Flip...');
+      const res = await callApi({ action: 'syncEmails' });
+      if (res.ok) {
+        const s = res.summary;
+        showToast(`Selesai: ${s.inserted} baru, ${s.skippedDuplicate} duplikat, ${s.ignored} diabaikan.`, 3500);
+        const data = await callApi({ action: 'getData', year: state.year });
+        if (data.ok) hydrateData(data);
+      } else {
+        showToast(res.error || 'Gagal sync Gmail.');
+      }
+    }
+
+    function setMilikFilter(val) {
+      state.milikFilter = val;
+      document.querySelectorAll('#milikToggle button').forEach(b => {
+        b.classList.toggle('active', b.dataset.val === val);
+      });
+      renderDashboard();
+    }
+
+    function toggleWarnFilter() {
+      state.onlyIncomplete = !state.onlyIncomplete;
+      document.getElementById('warnFilterBtn').classList.toggle('active', state.onlyIncomplete);
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const m = document.getElementById('monthFilter').value;
+      const k = document.getElementById('kantongFilter').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sortDir = document.getElementById('sortSelect').value;
+
+      // Hitung jumlah yang perlu dicek pada scope tahun/bulan/kantong/milik saat ini
+      const baseFiltered = state.transactions.filter(t => {
+        if (m !== 'ALL' && t.bulan !== m) return false;
+        if (k !== 'ALL' && t.kantong !== k) return false;
+        if (state.milikFilter !== 'ALL' && t.milik !== state.milikFilter) return false;
+        if (q && !(t.merchant + ' ' + t.detail + ' ' + t.kategori + ' ' + t.catatan).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const warnTotal = baseFiltered.filter(isIncomplete).length;
+      document.getElementById('warnCount').textContent = warnTotal;
+
+      const filtered = (state.onlyIncomplete ? baseFiltered.filter(isIncomplete) : baseFiltered)
+        .sort((a, b) => sortDir === 'ASC'
+          ? a.tanggal.localeCompare(b.tanggal)
+          : b.tanggal.localeCompare(a.tanggal));
+
+      let totalIn = 0, totalOut = 0, outCount = 0;
+      const catMap = {};
+      baseFiltered.forEach(t => {
+        if (t.tipe === 'Pemasukan') {
+          totalIn += t.nominal;
+        } else if (t.tipe === 'Pengeluaran Riil') {
+          totalOut += t.nominal;
+          outCount++;
+          catMap[t.kategori] = (catMap[t.kategori] || 0) + t.nominal;
+        }
+      });
+
+      document.getElementById('kpiIn').textContent = fmtRp(totalIn);
+      document.getElementById('kpiOut').textContent = fmtRp(totalOut);
+      document.getElementById('kpiOutCount').textContent = `${outCount} transaksi`;
+      const net = totalIn - totalOut;
+      const netEl = document.getElementById('kpiNet');
+      netEl.textContent = (net < 0 ? '-' : '') + fmtRp(Math.abs(net));
+      netEl.style.color = net >= 0 ? 'var(--green)' : 'var(--red)';
+
+      // Chart & list kategori
+      const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const catList = document.getElementById('catList');
+      catList.innerHTML = catEntries.length
+        ? catEntries.map(([name, val]) => `<div class="cat-row"><span>${name}</span><strong>${fmtRp(val)}</strong></div>`).join('')
+        : '<div style="font-size:13px;color:var(--muted)">Belum ada pengeluaran pada filter ini.</div>';
+
+      const ctx = document.getElementById('catChart').getContext('2d');
+      if (state.chart) state.chart.destroy();
+      state.chart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: catEntries.map(e => e[0]),
+          datasets: [{
+            data: catEntries.map(e => e[1]),
+            backgroundColor: ['#101d38','#ff914d','#8580cf','#10b981','#3b82f6','#ef4444','#eab308','#06b6d4','#64748b','#ec4899'],
+            borderWidth: 0
+          }]
+        },
+        options: { plugins: { legend: { display: false } }, cutout: '64%' }
+      });
+
+      // Kelompokkan transaksi per bulan di HTML
+      const txList = document.getElementById('txList');
+      if (!filtered.length) {
+        txList.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:16px 0;text-align:center;">Tidak ada transaksi ditemukan.</div>';
+        return;
+      }
+
+      const groups = {};
+      filtered.forEach(t => {
+        if (!groups[t.bulan]) groups[t.bulan] = [];
+        groups[t.bulan].push(t);
+      });
+
+      const groupKeys = Object.keys(groups).sort((a, b) => sortDir === 'ASC' ? a.localeCompare(b) : b.localeCompare(a));
+
+      txList.innerHTML = groupKeys.map(ym => {
+        const items = groups[ym];
+        const sumOut = items.filter(x => x.tipe === 'Pengeluaran Riil').reduce((s, x) => s + x.nominal, 0);
+        const cardsHtml = items.map(t => {
+          const incomplete = isIncomplete(t);
+          const isIn = t.tipe === 'Pemasukan';
+          const isNeutral = t.tipe === 'Transfer Internal' || t.tipe === 'Tabungan / Investasi';
+          const amtClass = isNeutral ? 'neutral' : (isIn ? 'in' : 'out');
+          const sign = isNeutral ? '' : (isIn ? '+' : '-');
+          const catOpts = state.categories.map(c =>
+            `<option value="${c}" ${c === t.kategori ? 'selected' : ''}>${c}</option>`
+          ).join('');
+
+          return `
+            <div class="tx-card ${incomplete ? 'incomplete' : ''}">
+              <div class="tx-top">
+                <div>
+                  <div class="tx-merchant">${t.merchant}</div>
+                  <div class="tx-meta">${t.tanggal} • ${t.kantong}${t.detail ? ' • ' + t.detail : ''}</div>
+                </div>
+                <div class="tx-amount ${amtClass}">${sign}${fmtRp(t.nominal)}</div>
+              </div>
+              <div class="tx-badges">
+                ${incomplete ? '<span class="badge badge-warn">Perlu Cek</span>' : ''}
+                <span class="badge">${t.tipe}</span>
+                <span class="badge">${t.sumber}</span>
+                <span class="badge ${t.milik === 'Kantor' ? 'badge-kantor' : 'badge-pribadi'}">${t.milik}</span>
+                ${t.milik === 'Kantor' && t.statusReimburse !== '-' ? `<span class="badge">Reimburse: ${t.statusReimburse}</span>` : ''}
+              </div>
+              <div class="tx-actions">
+                <select onchange="quickUpdate('${t.id}', { kategori: this.value }, 'Kategori diperbarui')">${catOpts}</select>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-ghost btn-sm" onclick="quickUpdate('${t.id}', { milik: '${t.milik === 'Kantor' ? 'Pribadi' : 'Kantor'}' }, 'Kepemilikan diubah')">
+                    Ke ${t.milik === 'Kantor' ? 'Pribadi' : 'Kantor'}
+                  </button>
+                  <button class="btn btn-ghost btn-sm" onclick="openEditModal('${t.id}')">Edit</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="month-group">
+            <div class="month-header">
+              <span>${formatMonthLabel(ym)} (${items.length})</span>
+              <span>Keluar: ${fmtRp(sumOut)}</span>
+            </div>
+            ${cardsHtml}
+          </div>`;
+      }).join('');
+    }
+
+    async function quickUpdate(id, updates, okMsg) {
+      showToast('Menyimpan...');
+      const res = await callApi({ action: 'updateTransaction', year: state.year, id, updates });
+      if (res.ok) {
+        const tx = state.transactions.find(t => t.id === id);
+        if (tx) {
+          Object.assign(tx, updates);
+          if (updates.milik === 'Kantor' && updates.statusReimburse === undefined) tx.statusReimburse = 'Menunggu';
+          if (updates.milik === 'Pribadi' && updates.statusReimburse === undefined) tx.statusReimburse = '-';
+        }
+        renderDashboard();
+        showToast(okMsg || 'Tersimpan');
+      } else {
+        showToast(res.error || 'Gagal menyimpan.');
+      }
+    }
+
+    function openEditModal(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      state.editingId = id;
+      document.getElementById('editMerchant').value = tx.merchant;
+      document.getElementById('editDetail').value = tx.detail;
+      document.getElementById('editKantong').value = tx.kantong;
+      document.getElementById('editTipe').innerHTML = state.types.map(tp =>
+        `<option value="${tp}" ${tp === tx.tipe ? 'selected' : ''}>${tp}</option>`
+      ).join('');
+      document.getElementById('editKategori').innerHTML = state.categories.map(c =>
+        `<option value="${c}" ${c === tx.kategori ? 'selected' : ''}>${c}</option>`
+      ).join('');
+      document.getElementById('editMilik').value = tx.milik;
+      document.getElementById('editReimburse').value = tx.statusReimburse || '-';
+      document.getElementById('editCatatan').value = tx.catatan || '';
+      syncReimburseVisibility();
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function syncReimburseVisibility() {
+      const isKantor = document.getElementById('editMilik').value === 'Kantor';
+      document.getElementById('editReimburseWrap').classList.toggle('hidden', !isKantor);
+    }
+
+    function closeEditModal() {
+      state.editingId = null;
+      document.getElementById('editModal').classList.add('hidden');
+    }
+
+    async function saveEditModal() {
+      if (!state.editingId) return;
+      const updates = {
+        merchant: document.getElementById('editMerchant').value.trim(),
+        detail: document.getElementById('editDetail').value.trim(),
+        kantong: document.getElementById('editKantong').value.trim(),
+        tipe: document.getElementById('editTipe').value,
+        kategori: document.getElementById('editKategori').value,
+        milik: document.getElementById('editMilik').value,
+        statusReimburse: document.getElementById('editMilik').value === 'Kantor'
+          ? document.getElementById('editReimburse').value
+          : '-',
+        catatan: document.getElementById('editCatatan').value.trim()
+      };
+      const id = state.editingId;
+      closeEditModal();
+      await quickUpdate(id, updates, 'Transaksi berhasil diperbarui');
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    document.getElementById('pinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loginWithPin();
+    });
+    if (state.pin) {
+      document.getElementById('pinInput').value = state.pin;
+      loginWithPin();
+    }
+  </script>
+</body>
+</html>
