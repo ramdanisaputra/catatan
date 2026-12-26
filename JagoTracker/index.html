@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Jago Finance Tracker</title>
-  <meta name="theme-color" content="#101D38" />
+  <meta name="theme-color" content="#0b1220" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
@@ -13,24 +13,24 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #f6f7fb;
-      --surface: #ffffff;
-      --surface-soft: #f1f5f9;
-      --border: #e2e8f0;
-      --text: #101d38;
-      --muted: #64748b;
+      --bg: #0b1220;
+      --surface: #131e33;
+      --surface-soft: #1a2742;
+      --border: #24334f;
+      --text: #f0f3f8;
+      --muted: #94a3b8;
       --accent: #ff914d;
-      --accent-soft: #fff2e8;
-      --green: #059669;
-      --red: #dc2626;
-      --blue: #2563eb;
-      --blue-soft: #eff6ff;
-      --purple: #6d28d9;
-      --purple-soft: #f5f3ff;
-      --warn-bg: #fef9c3;
-      --warn-border: #eab308;
-      --warn-text: #854d0e;
-      --shadow: 0 1px 3px rgba(16, 29, 56, 0.06);
+      --accent-soft: rgba(255, 145, 77, 0.14);
+      --green: #34d399;
+      --red: #f87171;
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --warn-bg: rgba(234, 179, 8, 0.12);
+      --warn-border: #ca8a04;
+      --warn-text: #fde047;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
     }
     * { box-sizing: border-box; font-family: 'Lexend', sans-serif; }
     body {
@@ -68,12 +68,15 @@
       font-size: 13px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-soft);
       color: var(--text);
       padding: 9px 12px;
       outline: none;
     }
-    input:focus, select:focus { border-color: var(--text); }
+    input::placeholder { color: #64748b; }
+    input:focus, select:focus { border-color: var(--accent); }
+    select option { background: var(--surface); color: var(--text); }
+
     .pin-input {
       width: 100%;
       text-align: center;
@@ -86,11 +89,22 @@
       cursor: pointer;
       border: none;
       font-weight: 500;
-      transition: opacity .15s, background .15s;
+      transition: opacity .15s, background .15s, border-color .15s;
     }
-    .btn:active { opacity: .8; }
-    .btn-primary { background: var(--text); color: #fff; width: 100%; padding: 12px; }
-    .btn-ghost { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn:active { opacity: .82; }
+    .btn-primary {
+      background: var(--accent);
+      color: #0b1220;
+      width: 100%;
+      padding: 12px;
+      font-weight: 600;
+    }
+    .btn-ghost {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
     .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
     .error-text { color: var(--red); font-size: 12px; margin-top: 10px; min-height: 16px; }
 
@@ -103,7 +117,7 @@
       flex-wrap: wrap;
       margin-bottom: 16px;
     }
-    header h2 { margin: 0; font-size: 20px; font-weight: 600; }
+    header h2 { margin: 0; font-size: 20px; font-weight: 600; color: var(--text); }
     .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -116,7 +130,7 @@
     }
     .toggle-group {
       display: flex;
-      background: var(--surface);
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
@@ -132,9 +146,9 @@
       cursor: pointer;
     }
     .toggle-group button.active {
-      background: var(--text);
-      color: #fff;
-      font-weight: 500;
+      background: var(--accent);
+      color: #0b1220;
+      font-weight: 600;
     }
 
     /* CARDS */
@@ -153,7 +167,7 @@
     }
     @media (max-width: 600px) { .kpis { grid-template-columns: 1fr; } }
     .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: #7c8da6; margin-top: 4px; }
     .kpi-value { font-size: 20px; font-weight: 600; }
     .in { color: var(--green); }
     .out { color: var(--red); }
@@ -176,6 +190,8 @@
       font-size: 13px;
     }
     .cat-row:last-child { border-bottom: none; }
+    .cat-row span { color: var(--muted); }
+    .cat-row strong { color: var(--text); font-weight: 500; }
 
     /* TRANSACTIONS TOOLBAR */
     .tx-toolbar {
@@ -200,7 +216,8 @@
     }
     .chip-warn.active {
       background: var(--warn-border);
-      color: #fff;
+      color: #0b1220;
+      font-weight: 600;
     }
 
     /* MONTH GROUP HEADER */
@@ -211,7 +228,7 @@
       align-items: center;
       font-size: 13px;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--accent);
       padding: 6px 4px 8px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 10px;
@@ -219,7 +236,7 @@
 
     /* TRANSACTION CARD */
     .tx-card {
-      background: var(--surface);
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 13px 14px;
@@ -238,7 +255,7 @@
     }
     .tx-merchant { font-size: 14px; font-weight: 500; color: var(--text); }
     .tx-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .tx-card.incomplete .tx-meta { color: var(--warn-text); }
+    .tx-card.incomplete .tx-meta { color: #fde68a; }
     .tx-amount { font-size: 14px; font-weight: 600; white-space: nowrap; }
     .tx-amount.neutral { color: var(--muted); }
     .tx-badges {
@@ -252,12 +269,12 @@
       font-size: 10px;
       padding: 3px 8px;
       border-radius: 6px;
-      background: var(--surface-soft);
-      color: var(--muted);
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
     }
     .badge-kantor { background: var(--purple-soft); color: var(--purple); }
     .badge-pribadi { background: var(--blue-soft); color: var(--blue); }
-    .badge-warn { background: #fde047; color: #713f12; font-weight: 500; }
+    .badge-warn { background: #eab308; color: #0b1220; font-weight: 600; }
     .tx-actions {
       display: flex;
       justify-content: space-between;
@@ -265,21 +282,24 @@
       gap: 8px;
       margin-top: 10px;
       padding-top: 9px;
-      border-top: 1px dashed rgba(100, 116, 139, 0.25);
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
       flex-wrap: wrap;
     }
-    .tx-card.incomplete .tx-actions { border-top-color: rgba(202, 138, 4, 0.35); }
+    .tx-card.incomplete .tx-actions { border-top-color: rgba(234, 179, 8, 0.35); }
     .tx-actions select {
       font-size: 12px;
       padding: 5px 8px;
-      background: rgba(255,255,255,0.85);
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
     }
 
     /* MODAL EDIT */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(5, 10, 20, 0.72);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -290,11 +310,12 @@
       width: 100%;
       max-width: 420px;
       background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 20px 40px rgba(16, 29, 56, 0.2);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
     }
-    .modal h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
+    .modal h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; color: var(--text); }
     .form-group { margin-bottom: 11px; }
     .form-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
     .form-group input, .form-group select { width: 100%; }
@@ -306,14 +327,21 @@
       bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--text);
-      color: #fff;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
       padding: 9px 16px;
       border-radius: 99px;
       font-size: 12px;
       z-index: 80;
-      box-shadow: 0 8px 20px rgba(16, 29, 56, 0.2);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #33486e; }
   </style>
 </head>
 <body>
@@ -455,8 +483,8 @@
   <div id="toast" class="status-bar hidden"></div>
 
   <script>
-    // TEMPEL URL WEB APP GAS KAMU DI SINI:
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzZIbaaQ3WQuHsbovBu8--L72kxvqL9YEOO_MsVEHASw0el7wOHSk8Eg1P4pRc0Zlc/exec';
+    // URL Web App Google Apps Script (disembunyikan dengan Base64)
+    const GAS_API_URL = atob('aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6WkliYWFRM1dRdUhzYm92QnU4LS1MNzJreHZxTDlZRU9PX01zVkVIQVN3MGVsN3dPSFNrOEVnMVA0cFJjMFpsYy9leGVj');
 
     const DEFAULT_TYPES = ['Pemasukan', 'Pengeluaran Riil', 'Transfer Internal', 'Tabungan / Investasi', 'Pajak Bank'];
     const BULAN_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -692,11 +720,23 @@
           labels: catEntries.map(e => e[0]),
           datasets: [{
             data: catEntries.map(e => e[1]),
-            backgroundColor: ['#101d38','#ff914d','#8580cf','#10b981','#3b82f6','#ef4444','#eab308','#06b6d4','#64748b','#ec4899'],
+            backgroundColor: ['#ff914d','#8580cf','#34d399','#60a5fa','#f87171','#fbbf24','#22d3ee','#f472b6','#94a3b8','#a3e635'],
             borderWidth: 0
           }]
         },
-        options: { plugins: { legend: { display: false } }, cutout: '64%' }
+        options: {
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1a2742',
+              titleColor: '#f0f3f8',
+              bodyColor: '#cbd5e1',
+              borderColor: '#24334f',
+              borderWidth: 1
+            }
+          },
+          cutout: '64%'
+        }
       });
 
       // Kelompokkan transaksi per bulan di HTML
