@@ -32,7 +32,7 @@
       --warn-bg: rgba(234, 179, 8, 0.12);
       --warn-border: #ca8a04;
       --warn-text: #fde047;
-      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
     }
     * { box-sizing: border-box; font-family: 'Lexend', sans-serif; }
     body {
@@ -54,11 +54,11 @@
     }
     .pin-card {
       width: 100%;
-      max-width: 360px;
+      max-width: 340px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 32px 24px;
+      padding: 28px 22px;
       text-align: center;
       box-shadow: var(--shadow);
     }
@@ -75,8 +75,7 @@
       overflow: hidden;
     }
     .pin-logo img { width: 100%; height: 100%; object-fit: cover; }
-    .pin-card h1 { font-size: 20px; margin: 0 0 6px; font-weight: 600; color: var(--text); }
-    .pin-card p { font-size: 13px; color: var(--muted); margin: 0 0 22px; }
+    .pin-card h1 { font-size: 19px; margin: 0 0 18px; font-weight: 600; color: var(--text); }
 
     input, select, button {
       font-size: 13px;
@@ -112,11 +111,7 @@
       padding: 12px;
       font-weight: 600;
     }
-    .btn-blue {
-      background: var(--primary);
-      color: #fff;
-      font-weight: 500;
-    }
+    .btn-blue { background: var(--primary); color: #fff; font-weight: 500; }
     .btn-ghost {
       background: var(--surface-soft);
       border: 1px solid var(--border);
@@ -144,14 +139,10 @@
       align-items: center;
       gap: 10px;
     }
-    .top-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .top-left, .top-right { display: flex; align-items: center; gap: 8px; }
     .top-avatar {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 99px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
@@ -166,11 +157,6 @@
       border-radius: 8px;
       background: var(--surface);
       border: 1px solid var(--border);
-    }
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 7px;
     }
     .icon-btn {
       width: 34px;
@@ -192,18 +178,25 @@
     .container {
       max-width: 960px;
       margin: 0 auto;
-      padding: 18px 16px 96px;
+      padding: 16px 16px 92px;
+    }
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
     .page-title {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 600;
-      margin: 0 0 4px;
+      margin: 0;
       color: var(--text);
     }
-    .page-sub {
-      font-size: 13px;
+    .page-meta {
+      font-size: 12px;
       color: var(--muted);
-      margin: 0 0 16px;
     }
 
     /* CARDS */
@@ -215,7 +208,7 @@
       box-shadow: var(--shadow);
     }
     .card-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--text);
       margin: 0 0 12px;
@@ -223,11 +216,10 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
-    /* SALDO KANTONG PRIBADI */
-    .balance-section { margin-bottom: 16px; }
+    /* SALDO PRIBADI */
+    .balance-section { margin-bottom: 14px; }
     .balance-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -251,30 +243,16 @@
       letter-spacing: 0.35px;
       margin-bottom: 4px;
     }
-    .balance-val {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--text);
-    }
+    .balance-val { font-size: 18px; font-weight: 600; color: var(--text); }
     .balance-box.total .balance-val { color: var(--green); }
-    .balance-sub {
-      font-size: 11px;
-      color: #8496b2;
-      margin-top: 4px;
-    }
-    .balance-note {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 10px;
-      line-height: 1.45;
-    }
+    .balance-sub { font-size: 11px; color: #8496b2; margin-top: 3px; }
 
-    /* KPI GRID (2x2) */
+    /* KPI GRID */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
     @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
     .kpi-hero {
@@ -283,7 +261,6 @@
     }
     .kpi-hero .kpi-label { color: rgba(255, 255, 255, 0.8); }
     .kpi-hero .kpi-value { color: #ffffff; }
-    .kpi-hero .kpi-sub { color: rgba(255, 255, 255, 0.78); }
     .kpi-label {
       font-size: 11px;
       font-weight: 500;
@@ -292,8 +269,7 @@
       color: var(--muted);
       margin-bottom: 6px;
     }
-    .kpi-value { font-size: 22px; font-weight: 600; }
-    .kpi-sub { font-size: 12px; color: #8496b2; margin-top: 6px; }
+    .kpi-value { font-size: 21px; font-weight: 600; }
     .in { color: var(--green); }
     .out { color: var(--red); }
 
@@ -331,22 +307,22 @@
     }
 
     /* CHART LAYOUT */
-    .chart-section { margin-bottom: 16px; }
-    .chart-box { position: relative; height: 240px; width: 100%; }
+    .chart-section { margin-bottom: 14px; }
+    .chart-box { position: relative; height: 230px; width: 100%; }
     .donut-wrap {
       display: grid;
-      grid-template-columns: 240px 1fr;
+      grid-template-columns: 220px 1fr;
       gap: 16px;
       align-items: center;
     }
     @media (max-width: 720px) { .donut-wrap { grid-template-columns: 1fr; } }
-    .cat-list { max-height: 240px; overflow-y: auto; }
+    .cat-list { max-height: 220px; overflow-y: auto; }
     .cat-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 9px 0;
+      padding: 8px 0;
       border-bottom: 1px solid var(--border);
       font-size: 13px;
     }
@@ -355,13 +331,13 @@
     .cat-dot { width: 9px; height: 9px; border-radius: 99px; flex-shrink: 0; }
     .cat-row strong { color: var(--text); font-weight: 500; white-space: nowrap; }
 
-    /* MONTH PILLS (TAB BULANAN) */
+    /* MONTH PILLS */
     .month-pills {
       display: flex;
       gap: 7px;
       overflow-x: auto;
       padding-bottom: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       scrollbar-width: none;
     }
     .month-pills::-webkit-scrollbar { display: none; }
@@ -391,12 +367,12 @@
       background: var(--warn-text);
     }
 
-    /* MINI SUMMARY BAR */
+    /* MINI SUMMARY */
     .mini-summary {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .mini-card {
       background: var(--surface);
@@ -418,7 +394,7 @@
       border: 1px solid var(--warn-border);
       color: var(--warn-text);
       border-radius: 12px;
-      padding: 11px 14px;
+      padding: 10px 14px;
       margin-bottom: 14px;
       font-size: 12px;
       cursor: pointer;
@@ -455,7 +431,7 @@
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 13px 14px;
+      padding: 12px 14px;
       margin-bottom: 8px;
     }
     .tx-card.incomplete {
@@ -478,7 +454,7 @@
       gap: 6px;
       flex-wrap: wrap;
       align-items: center;
-      margin-top: 9px;
+      margin-top: 8px;
     }
     .badge {
       font-size: 10px;
@@ -516,7 +492,7 @@
       color: var(--muted);
     }
 
-    /* BOTTOM NAVIGATION */
+    /* BOTTOM NAV */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -564,7 +540,7 @@
       justify-content: center;
     }
 
-    /* MODAL EDIT */
+    /* MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -617,23 +593,21 @@
 </head>
 <body>
 
-  <!-- LAYAR KUNCI PIN -->
+  <!-- PIN SCREEN -->
   <div id="pinScreen" class="pin-screen">
     <div class="pin-card">
       <div class="pin-logo">
         <img src="./icon.png" alt="Logo" onerror="this.style.display='none';this.parentElement.textContent='J';" />
       </div>
-      <h1>Jago Finance Tracker</h1>
-      <p>Masukkan Secret PIN untuk membuka dashboard</p>
+      <h1>Jago Finance</h1>
       <input id="pinInput" class="pin-input" type="password" inputmode="numeric" placeholder="••••••" />
-      <button class="btn btn-primary" onclick="loginWithPin()">Buka Dashboard</button>
+      <button class="btn btn-primary" onclick="loginWithPin()">Masuk</button>
       <div id="pinError" class="error-text"></div>
     </div>
   </div>
 
-  <!-- APLIKASI UTAMA -->
+  <!-- APP -->
   <div id="appScreen" class="hidden">
-    <!-- TOP BAR -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="top-left">
@@ -645,7 +619,7 @@
         </div>
         <div class="top-right">
           <button class="btn btn-blue btn-sm" onclick="syncGmailNow()">↻ Sync</button>
-          <button class="icon-btn" title="Kunci Dashboard" onclick="lockApp()">🔒</button>
+          <button class="icon-btn" title="Kunci" onclick="lockApp()">🔒</button>
         </div>
       </div>
     </header>
@@ -653,8 +627,10 @@
     <main class="container">
       <!-- TAB 1: RINGKAS -->
       <section id="tabRingkas">
-        <h2 class="page-title">Ringkasan Keuangan</h2>
-        <p id="subTitle" class="page-sub">Memuat data...</p>
+        <div class="page-head">
+          <h2 class="page-title">Ringkasan</h2>
+          <span id="subTitle" class="page-meta"></span>
+        </div>
 
         <div class="filter-row">
           <div class="toggle-group" id="milikToggle">
@@ -668,75 +644,64 @@
         </div>
 
         <div id="warnBanner" class="warn-banner hidden" onclick="switchTab('cek')">
-          <span>Ada <strong id="warnBannerCount">0</strong> transaksi perlu dicek & dikategorikan.</span>
-          <span>Cek Sekarang →</span>
+          <span><strong id="warnBannerCount">0</strong> transaksi perlu dicek</span>
+          <span>Lihat →</span>
         </div>
 
-        <!-- POSISI SALDO REAL (DEBIT JAGO & MAIN POCKET) -->
         <div class="card balance-section">
           <div class="card-title">
-            <span>Posisi Saldo Pribadi (Debit Jago & Main Pocket)</span>
+            <span>Saldo Pribadi</span>
             <button class="btn btn-ghost btn-sm" onclick="openBalanceModal()">Atur Acuan</button>
           </div>
           <div class="balance-grid">
             <div class="balance-box">
               <div class="balance-label">Debit Jago</div>
               <div id="balDebitNow" class="balance-val">Rp 0</div>
-              <div id="balDebitSub" class="balance-sub">Acuan PDF: -</div>
+              <div id="balDebitSub" class="balance-sub"></div>
             </div>
             <div class="balance-box">
               <div class="balance-label">Main Pocket</div>
               <div id="balMainNow" class="balance-val">Rp 0</div>
-              <div id="balMainSub" class="balance-sub">Acuan PDF: -</div>
+              <div id="balMainSub" class="balance-sub"></div>
             </div>
             <div class="balance-box total">
-              <div class="balance-label">Total Saldo Pribadi</div>
+              <div class="balance-label">Total</div>
               <div id="balTotalNow" class="balance-val">Rp 0</div>
-              <div id="balTotalSub" class="balance-sub">Debit Jago + Main Pocket</div>
+              <div id="balTotalSub" class="balance-sub"></div>
             </div>
-          </div>
-          <div id="balNote" class="balance-note">
-            Otomatis dihitung dari saldo acuan cutoff PDF + mutasi baru dari <strong>Debit Jago</strong> / <strong>Main Pocket</strong>. Transaksi <strong>Debit Card</strong> (kantor) tidak memotong saldo ini.
           </div>
         </div>
 
         <div class="kpi-grid">
           <div class="card kpi-hero">
-            <div class="kpi-label">Selisih Bersih (Net)</div>
+            <div class="kpi-label">Net Cashflow</div>
             <div id="kpiNet" class="kpi-value">Rp 0</div>
-            <div id="kpiScopeSub" class="kpi-sub">Pemasukan dikurangi pengeluaran riil</div>
           </div>
           <div class="card">
-            <div class="kpi-label">Transaksi Perlu Cek</div>
+            <div class="kpi-label">Perlu Cek</div>
             <div id="kpiWarn" class="kpi-value" style="color:var(--warn-text)">0</div>
-            <div class="kpi-sub">Klik tab "Perlu Cek" untuk rapikan</div>
           </div>
           <div class="card">
-            <div class="kpi-label">Total Pemasukan</div>
+            <div class="kpi-label">Pemasukan</div>
             <div id="kpiIn" class="kpi-value in">Rp 0</div>
-            <div class="kpi-sub">Transfer antar-kantong tidak dihitung</div>
           </div>
           <div class="card">
-            <div class="kpi-label">Total Pengeluaran Riil</div>
+            <div class="kpi-label">Pengeluaran Riil</div>
             <div id="kpiOut" class="kpi-value out">Rp 0</div>
-            <div id="kpiOutCount" class="kpi-sub">0 transaksi</div>
           </div>
         </div>
 
         <div class="card chart-section">
-          <div class="card-title">
-            <span>Pemasukan vs Pengeluaran per Bulan</span>
-            <span style="font-size:11px;color:var(--muted);font-weight:400;">Klik bar untuk buka bulan</span>
-          </div>
+          <div class="card-title"><span>Arus Kas Bulanan</span></div>
           <div class="chart-box">
             <canvas id="monthlyBarChart"></canvas>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title">Komposisi Pengeluaran</div>
+          <div class="card-title"><span>Kategori Pengeluaran</span></div>
           <div class="donut-wrap">
-            <div style="position:relative;height:210px;display:flex;justify-content:center;">
+            <div style="position:relative;height:200px;display:flex;justify-content:center;">
               <canvas id="catChart"></canvas>
             </div>
             <div id="catList" class="cat-list"></div>
@@ -746,22 +711,24 @@
 
       <!-- TAB 2: BULANAN -->
       <section id="tabBulanan" class="hidden">
-        <h2 class="page-title">Transaksi Bulanan</h2>
-        <p id="monthlySub" class="page-sub">Pilih bulan untuk melihat dan merapikan transaksi.</p>
+        <div class="page-head">
+          <h2 class="page-title">Bulanan</h2>
+          <span id="monthlySub" class="page-meta"></span>
+        </div>
 
         <div id="monthPills" class="month-pills"></div>
 
         <div class="mini-summary">
           <div class="mini-card">
-            <div class="label">Pemasukan</div>
+            <div class="label">Masuk</div>
             <div id="mIn" class="val in">Rp 0</div>
           </div>
           <div class="mini-card">
-            <div class="label">Pengeluaran</div>
+            <div class="label">Keluar</div>
             <div id="mOut" class="val out">Rp 0</div>
           </div>
           <div class="mini-card">
-            <div class="label">Selisih</div>
+            <div class="label">Net</div>
             <div id="mNet" class="val">Rp 0</div>
           </div>
         </div>
@@ -769,19 +736,19 @@
         <div class="filter-row">
           <div class="toggle-group" id="monthlyTypeToggle">
             <button data-val="ALL" class="active" onclick="setMonthlyType('ALL')">Semua</button>
-            <button data-val="Pemasukan" onclick="setMonthlyType('Pemasukan')">Pemasukan</button>
-            <button data-val="Pengeluaran Riil" onclick="setMonthlyType('Pengeluaran Riil')">Pengeluaran</button>
+            <button data-val="Pemasukan" onclick="setMonthlyType('Pemasukan')">Masuk</button>
+            <button data-val="Pengeluaran Riil" onclick="setMonthlyType('Pengeluaran Riil')">Keluar</button>
           </div>
         </div>
 
         <div class="card">
           <div class="tx-toolbar">
-            <input id="monthlySearch" class="tx-search" type="text" placeholder="Cari merchant di bulan ini..." oninput="renderMonthlyTab()" />
+            <input id="monthlySearch" class="tx-search" type="text" placeholder="Cari transaksi..." oninput="renderMonthlyTab()" />
             <select id="kantongFilterMonthly" onchange="onKantongChange(this.value)">
               <option value="ALL">Semua Kantong</option>
             </select>
             <button id="monthlyWarnBtn" class="chip-warn" onclick="toggleMonthlyWarn()">
-              Perlu Cek: <span id="monthlyWarnCount">0</span>
+              Cek: <span id="monthlyWarnCount">0</span>
             </button>
           </div>
           <div id="monthlyTxList"></div>
@@ -790,12 +757,14 @@
 
       <!-- TAB 3: PERLU CEK -->
       <section id="tabCek" class="hidden">
-        <h2 class="page-title">Perlu Cek</h2>
-        <p id="cekSub" class="page-sub">Daftar transaksi yang kategori, platform, atau namanya masih perlu dipastikan.</p>
+        <div class="page-head">
+          <h2 class="page-title">Perlu Cek</h2>
+          <span id="cekSub" class="page-meta"></span>
+        </div>
 
         <div class="card">
           <div class="tx-toolbar">
-            <input id="cekSearch" class="tx-search" type="text" placeholder="Cari transaksi yang perlu dicek..." oninput="renderCekTab()" />
+            <input id="cekSearch" class="tx-search" type="text" placeholder="Cari..." oninput="renderCekTab()" />
             <select id="cekMonthFilter" onchange="renderCekTab()">
               <option value="ALL">Semua Bulan</option>
             </select>
@@ -806,20 +775,22 @@
 
       <!-- TAB 4: SEMUA -->
       <section id="tabSemua" class="hidden">
-        <h2 class="page-title">Semua Transaksi</h2>
-        <p id="semuaSub" class="page-sub">Pencarian lengkap lintas bulan pada tahun terpilih.</p>
+        <div class="page-head">
+          <h2 class="page-title">Semua Transaksi</h2>
+          <span id="semuaSub" class="page-meta"></span>
+        </div>
 
         <div class="filter-row">
           <div class="toggle-group" id="allTypeToggle">
             <button data-val="ALL" class="active" onclick="setAllType('ALL')">Semua</button>
-            <button data-val="Pemasukan" onclick="setAllType('Pemasukan')">Pemasukan</button>
-            <button data-val="Pengeluaran Riil" onclick="setAllType('Pengeluaran Riil')">Pengeluaran</button>
+            <button data-val="Pemasukan" onclick="setAllType('Pemasukan')">Masuk</button>
+            <button data-val="Pengeluaran Riil" onclick="setAllType('Pengeluaran Riil')">Keluar</button>
           </div>
         </div>
 
         <div class="card">
           <div class="tx-toolbar">
-            <input id="allSearch" class="tx-search" type="text" placeholder="Cari merchant, detail, kategori, catatan..." oninput="renderSemuaTab()" />
+            <input id="allSearch" class="tx-search" type="text" placeholder="Cari merchant, kategori..." oninput="renderSemuaTab()" />
             <select id="kantongFilterAll" onchange="onKantongChange(this.value)">
               <option value="ALL">Semua Kantong</option>
             </select>
@@ -830,13 +801,12 @@
           </div>
           <div id="allTxList"></div>
           <div id="loadMoreWrap" style="text-align:center;margin-top:12px;" class="hidden">
-            <button class="btn btn-ghost btn-sm" onclick="loadMoreAll()">Tampilkan Lebih Banyak</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadMoreAll()">Muat Lebih Banyak</button>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- BOTTOM NAV -->
     <nav class="bottom-nav">
       <button class="nav-item active" data-tab="ringkas" onclick="switchTab('ringkas')">
         <span class="nav-ico">📊</span>
@@ -848,7 +818,7 @@
       </button>
       <button class="nav-item" data-tab="cek" onclick="switchTab('cek')">
         <span class="nav-ico">⚠️</span>
-        <span>Perlu Cek</span>
+        <span>Cek</span>
         <span id="navWarnBadge" class="nav-badge hidden">0</span>
       </button>
       <button class="nav-item" data-tab="semua" onclick="switchTab('semua')">
@@ -858,27 +828,24 @@
     </nav>
   </div>
 
-  <!-- MODAL ATUR SALDO ACUAN -->
+  <!-- MODAL SALDO ACUAN -->
   <div id="balanceModal" class="modal-backdrop hidden">
     <div class="modal">
-      <h3>Atur Saldo Acuan</h3>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.45;">
-        Masukkan saldo akhir dari mutasi PDF atau aplikasi Bank Jago. Transaksi <strong>Debit Jago</strong> / <strong>Main Pocket</strong> setelah tanggal cutoff ini akan dihitung otomatis.
-      </p>
+      <h3>Saldo Acuan</h3>
       <div class="form-group">
-        <label>Tanggal Cutoff Acuan (YYYY-MM-DD)</label>
+        <label>Tanggal Cutoff</label>
         <input id="balInputDate" type="date" />
       </div>
       <div class="form-group">
-        <label>Saldo Acuan Debit Jago (Rp)</label>
-        <input id="balInputDebit" type="number" step="0.01" placeholder="1621144.42" />
+        <label>Debit Jago (Rp)</label>
+        <input id="balInputDebit" type="number" step="0.01" placeholder="1595597.38" />
       </div>
       <div class="form-group">
-        <label>Saldo Acuan Main Pocket (Rp)</label>
-        <input id="balInputMain" type="number" step="0.01" placeholder="500000.37" />
+        <label>Main Pocket (Rp)</label>
+        <input id="balInputMain" type="number" step="0.01" placeholder="33.25" />
       </div>
       <div class="modal-footer" style="justify-content:space-between;">
-        <button class="btn btn-ghost btn-sm" onclick="resetBalanceRef()">Reset PDF 25 Des</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetBalanceRef()">Reset PDF 28 Des</button>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-ghost btn-sm" onclick="closeBalanceModal()">Batal</button>
           <button class="btn btn-primary" style="width:auto;padding:9px 18px;" onclick="saveBalanceRef()">Simpan</button>
@@ -897,14 +864,14 @@
       </div>
       <div class="form-group">
         <label>Detail</label>
-        <input id="editDetail" type="text" placeholder="Contoh: QRIS BCA / Top Up DANA" />
+        <input id="editDetail" type="text" />
       </div>
       <div class="form-group">
         <label>Kantong</label>
-        <input id="editKantong" type="text" placeholder="Contoh: Main Pocket / Debit Jago" />
+        <input id="editKantong" type="text" />
       </div>
       <div class="form-group">
-        <label>Tipe Transaksi</label>
+        <label>Tipe</label>
         <select id="editTipe"></select>
       </div>
       <div class="form-group">
@@ -912,14 +879,14 @@
         <select id="editKategori"></select>
       </div>
       <div class="form-group">
-        <label>Kepemilikan</label>
+        <label>Milik</label>
         <select id="editMilik" onchange="syncReimburseVisibility()">
           <option value="Pribadi">Pribadi</option>
           <option value="Kantor">Kantor</option>
         </select>
       </div>
       <div class="form-group" id="editReimburseWrap">
-        <label>Status Reimburse (Kantor)</label>
+        <label>Status Reimburse</label>
         <select id="editReimburse">
           <option value="-">-</option>
           <option value="Menunggu">Menunggu</option>
@@ -928,7 +895,7 @@
       </div>
       <div class="form-group">
         <label>Catatan</label>
-        <input id="editCatatan" type="text" placeholder="Catatan opsional" />
+        <input id="editCatatan" type="text" />
       </div>
       <div class="modal-footer">
         <button class="btn btn-ghost btn-sm" onclick="closeEditModal()">Batal</button>
@@ -940,7 +907,6 @@
   <div id="toast" class="status-bar hidden"></div>
 
   <script>
-    // URL Web App Google Apps Script (Base64 encoded)
     const GAS_API_URL = atob('aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6WkliYWFRM1dRdUhzYm92QnU4LS1MNzJreHZxTDlZRU9PX01zVkVIQVN3MGVsN3dPSFNrOEVnMVA0cFJjMFpsYy9leGVj');
 
     const DEFAULT_TYPES = ['Pemasukan', 'Pengeluaran Riil', 'Internal', 'Tabungan', 'Pajak Bank'];
@@ -949,13 +915,13 @@
     const BULAN_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     const CHART_COLORS = ['#ff914d','#3b82f6','#34d399','#a78bfa','#f87171','#fbbf24','#22d3ee','#f472b6','#94a3b8','#a3e635'];
 
-    // Default Saldo Acuan dari hasil rekonsiliasi 2 PDF (cutoff 25 Des 2026)
+    // Default acuan dari PDF terbaru (28 Des 2026)
     const DEFAULT_BALANCE_REF = {
-      cutoffDate: '2026-12-25',
-      debitJago: 1621144.42,
-      mainPocket: 500000.37
+      cutoffDate: '2026-12-28',
+      debitJago: 1595597.38,
+      mainPocket: 33.25
     };
-    const BALANCE_STORAGE_KEY = 'jago_tracker_balance_ref_v1';
+    const BALANCE_STORAGE_KEY = 'jago_tracker_balance_ref_v2';
 
     function loadBalanceRef() {
       try {
@@ -1032,8 +998,7 @@
       return hay.includes('perlu cek') || hay.includes('cek platform') || hay.includes('cek nama');
     }
 
-    // Identifikasi kantong pribadi untuk perhitungan saldo real.
-    // "Debit Card" (kantor) sengaja TIDAK dimasukkan!
+    // Pemetaan kantong pribadi untuk saldo real (Debit Card kantor dikecualikan)
     function getPersonalBalancePocket(tx) {
       const k = String(tx.kantong || '').toLowerCase().trim();
       const d = String(tx.detail || '').toLowerCase().trim();
@@ -1044,38 +1009,56 @@
       return null;
     }
 
+    // Menghitung efek +/- ke saldo masing-masing kantong (TERMASUK Internal & Tabungan),
+    // tanpa memasukkannya ke KPI Pemasukan / Pengeluaran Riil.
+    function getBalanceSignedAmount(tx, pocket) {
+      const amt = Number(tx.nominal) || 0;
+      if (!amt) return 0;
+
+      if (tx.tipe === 'Pemasukan') return amt;
+      if (tx.tipe === 'Pengeluaran Riil' || tx.tipe === 'Pajak Bank') return -amt;
+      if (tx.tipe === 'Tabungan' || tx.tipe === 'Tabungan / Investasi') return -amt;
+
+      if (tx.tipe === 'Internal' || tx.tipe === 'Transfer Internal') {
+        const m = String(tx.merchant || '').toLowerCase();
+        const d = String(tx.detail || '').toLowerCase();
+        const c = String(tx.kategori || '').toLowerCase();
+        const n = String(tx.catatan || '').toLowerCase();
+
+        if (m.includes('tax') || m.includes('pajak') || c.includes('pajak')) return -amt;
+        if (m.includes('nabung') || m.includes('locked')) return -amt;
+
+        // Arus masuk ke Debit Jago dari Main Pocket
+        if (pocket === 'debit' && (m.includes('main pocket') || d.includes('masuk') || d.includes('incoming') || d.includes('pocket money in'))) {
+          return amt;
+        }
+        // Arus keluar dari Main Pocket ke Debit Jago
+        if (pocket === 'main' && (m.includes('debit jago') || d.includes('movement between pockets') || d.includes('keluar'))) {
+          return -amt;
+        }
+        // Penanda umum
+        if (d.includes('masuk') || d.includes('incoming') || n.includes('masuk')) return amt;
+        return -amt;
+      }
+      return 0;
+    }
+
     function renderBalanceCard() {
       const ref = state.balanceRef;
-      const cutoff = ref.cutoffDate; // YYYY-MM-DD
+      const cutoff = ref.cutoffDate;
 
       let debitDelta = 0, debitCount = 0;
       let mainDelta = 0, mainCount = 0;
-      let skippedDebitCard = 0;
 
       state.transactions.forEach(t => {
         const txDate = String(t.tanggal || '').substring(0, 10);
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(txDate)) return;
-        if (txDate <= cutoff) return; // hanya mutasi setelah tanggal cutoff
-
-        const k = String(t.kantong || '').toLowerCase();
-        const d = String(t.detail || '').toLowerCase();
-        if (k.includes('debit card') || d.includes('debit card')) {
-          skippedDebitCard++;
-          return;
-        }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(txDate) || txDate <= cutoff) return;
 
         const pocket = getPersonalBalancePocket(t);
         if (!pocket) return;
 
-        // Tentukan arah arus uang (Pemasukan +, selain itu -)
-        let signed = 0;
-        if (t.tipe === 'Pemasukan') {
-          signed = Number(t.nominal) || 0;
-        } else if (t.tipe === 'Pengeluaran Riil' || t.tipe === 'Pajak Bank') {
-          signed = -(Number(t.nominal) || 0);
-        } else {
-          return;
-        }
+        const signed = getBalanceSignedAmount(t, pocket);
+        if (!signed) return;
 
         if (pocket === 'debit') {
           debitDelta += signed;
@@ -1091,24 +1074,17 @@
       const totalNow = debitNow + mainNow;
 
       document.getElementById('balDebitNow').textContent = fmtRpExact(debitNow);
-      document.getElementById('balDebitSub').textContent =
-        `Acuan ${cutoff}: ${fmtRp(ref.debitJago)}` + (debitCount ? ` • ${debitCount} mutasi (${debitDelta >= 0 ? '+' : '-'}${fmtRp(Math.abs(debitDelta))})` : ' • belum ada mutasi baru');
+      document.getElementById('balDebitSub').textContent = debitCount
+        ? `${debitCount} mutasi baru (${debitDelta >= 0 ? '+' : '-'}${fmtRp(Math.abs(debitDelta))})`
+        : `Acuan ${cutoff}`;
 
       document.getElementById('balMainNow').textContent = fmtRpExact(mainNow);
-      document.getElementById('balMainSub').textContent =
-        `Acuan ${cutoff}: ${fmtRp(ref.mainPocket)}` + (mainCount ? ` • ${mainCount} mutasi (${mainDelta >= 0 ? '+' : '-'}${fmtRp(Math.abs(mainDelta))})` : ' • belum ada mutasi baru');
+      document.getElementById('balMainSub').textContent = mainCount
+        ? `${mainCount} mutasi baru (${mainDelta >= 0 ? '+' : '-'}${fmtRp(Math.abs(mainDelta))})`
+        : `Acuan ${cutoff}`;
 
       document.getElementById('balTotalNow').textContent = fmtRpExact(totalNow);
-      document.getElementById('balTotalSub').textContent =
-        `Total Debit Jago + Main Pocket`;
-
-      let note = `Dihitung dari saldo acuan cutoff <strong>${cutoff}</strong> + mutasi baru dari <strong>Debit Jago</strong> / <strong>Main Pocket</strong>.`;
-      if (skippedDebitCard > 0) {
-        note += ` (${skippedDebitCard} transaksi <strong>Debit Card</strong> kantor otomatis dilewati.)`;
-      } else {
-        note += ` Transaksi <strong>Debit Card</strong> (kantor) tidak memotong saldo ini.`;
-      }
-      document.getElementById('balNote').innerHTML = note;
+      document.getElementById('balTotalSub').textContent = `Cutoff ${cutoff}`;
     }
 
     function openBalanceModal() {
@@ -1127,14 +1103,14 @@
       const debitJago = parseFloat(document.getElementById('balInputDebit').value);
       const mainPocket = parseFloat(document.getElementById('balInputMain').value);
       if (!cutoffDate || isNaN(debitJago) || isNaN(mainPocket)) {
-        showToast('Lengkapi tanggal dan nominal saldo acuan.');
+        showToast('Lengkapi semua kolom.');
         return;
       }
       state.balanceRef = { cutoffDate, debitJago, mainPocket };
       try { localStorage.setItem(BALANCE_STORAGE_KEY, JSON.stringify(state.balanceRef)); } catch (e) {}
       closeBalanceModal();
       renderBalanceCard();
-      showToast('Saldo acuan diperbarui');
+      showToast('Saldo acuan disimpan');
     }
 
     function resetBalanceRef() {
@@ -1142,10 +1118,10 @@
       try { localStorage.setItem(BALANCE_STORAGE_KEY, JSON.stringify(state.balanceRef)); } catch (e) {}
       closeBalanceModal();
       renderBalanceCard();
-      showToast('Saldo acuan direset ke PDF 25 Des 2026');
+      showToast('Direset ke PDF 28 Des 2026');
     }
 
-    function showToast(msg, ms = 2400) {
+    function showToast(msg, ms = 2200) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
@@ -1169,7 +1145,7 @@
       if (!input) { errEl.textContent = 'PIN wajib diisi.'; return; }
       state.pin = input;
       try {
-        errEl.textContent = 'Memeriksa PIN...';
+        errEl.textContent = 'Memeriksa...';
         const data = await callApi({ action: 'getData' });
         if (!data.ok) {
           state.pin = '';
@@ -1205,11 +1181,9 @@
       }));
       state.allLimit = 30;
 
-      // Tahun dropdown
       const yf = document.getElementById('yearFilter');
       yf.innerHTML = state.years.map(y => `<option value="${y}" ${y === state.year ? 'selected' : ''}>${y}</option>`).join('');
 
-      // Kantong dropdowns (sinkron di semua tab)
       const kantongs = [...new Set(state.transactions.map(t => t.kantong).filter(Boolean))].sort();
       const kantongOpts = `<option value="ALL">Semua Kantong</option>` +
         kantongs.map(k => `<option value="${k}">${k}</option>`).join('');
@@ -1222,7 +1196,6 @@
         }
       });
 
-      // Bulan list
       const months = [...new Set(state.transactions.map(t => t.bulan))].filter(m => /^\d{4}-\d{2}$/.test(m)).sort().reverse();
       if (!state.selectedMonth || !months.includes(state.selectedMonth)) {
         state.selectedMonth = months[0] || '';
@@ -1237,16 +1210,16 @@
 
     async function onYearChange() {
       const y = document.getElementById('yearFilter').value;
-      showToast('Memuat tahun ' + y + '...');
+      showToast('Memuat ' + y + '...');
       const data = await callApi({ action: 'getData', year: y });
       if (data.ok) hydrateData(data);
-      else showToast(data.error || 'Gagal memuat tahun.');
+      else showToast(data.error || 'Gagal memuat.');
     }
 
     async function addNewYear() {
-      const y = prompt('Masukkan tahun baru (4 digit, contoh: 2027):');
+      const y = prompt('Tahun baru (4 digit):');
       if (!y) return;
-      showToast('Menyiapkan Jago_Finance_' + y + '...');
+      showToast('Membuat ' + y + '...');
       const res = await callApi({ action: 'createYear', year: y.trim() });
       showToast(res.message || res.error || 'Selesai.');
       if (res.ok) {
@@ -1256,15 +1229,15 @@
     }
 
     async function syncGmailNow() {
-      showToast('Mengecek email baru Jago & Flip...');
+      showToast('Sinkronisasi Gmail...');
       const res = await callApi({ action: 'syncEmails' });
       if (res.ok) {
         const s = res.summary;
-        showToast(`Selesai: ${s.inserted} baru, ${s.skippedDuplicate} duplikat.`, 3200);
+        showToast(`${s.inserted} baru • ${s.skippedDuplicate} duplikat`, 3000);
         const data = await callApi({ action: 'getData', year: state.year });
         if (data.ok) hydrateData(data);
       } else {
-        showToast(res.error || 'Gagal sync Gmail.');
+        showToast(res.error || 'Gagal sync.');
       }
     }
 
@@ -1274,7 +1247,6 @@
       document.getElementById('tabBulanan').classList.toggle('hidden', tab !== 'bulanan');
       document.getElementById('tabCek').classList.toggle('hidden', tab !== 'cek');
       document.getElementById('tabSemua').classList.toggle('hidden', tab !== 'semua');
-
       document.querySelectorAll('.nav-item').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
       });
@@ -1346,15 +1318,14 @@
           <div class="tx-badges">
             ${incomplete ? '<span class="badge badge-warn">Perlu Cek</span>' : ''}
             <span class="badge">${t.tipe}</span>
-            <span class="badge">${t.sumber}</span>
             <span class="badge ${t.milik === 'Kantor' ? 'badge-kantor' : 'badge-pribadi'}">${t.milik}</span>
-            ${t.milik === 'Kantor' && t.statusReimburse !== '-' ? `<span class="badge">Reimburse: ${t.statusReimburse}</span>` : ''}
+            ${t.milik === 'Kantor' && t.statusReimburse !== '-' ? `<span class="badge">${t.statusReimburse}</span>` : ''}
           </div>
           <div class="tx-actions">
-            <select onchange="quickUpdate('${t.id}', { kategori: this.value }, 'Kategori diperbarui')">${catOpts}</select>
+            <select onchange="quickUpdate('${t.id}', { kategori: this.value }, 'Tersimpan')">${catOpts}</select>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn btn-ghost btn-sm" onclick="quickUpdate('${t.id}', { milik: '${t.milik === 'Kantor' ? 'Pribadi' : 'Kantor'}' }, 'Kepemilikan diubah')">
-                Ke ${t.milik === 'Kantor' ? 'Pribadi' : 'Kantor'}
+              <button class="btn btn-ghost btn-sm" onclick="quickUpdate('${t.id}', { milik: '${t.milik === 'Kantor' ? 'Pribadi' : 'Kantor'}' }, 'Tersimpan')">
+                ${t.milik === 'Kantor' ? 'Pribadi' : 'Kantor'}
               </button>
               <button class="btn btn-ghost btn-sm" onclick="openEditModal('${t.id}')">Edit</button>
             </div>
@@ -1366,7 +1337,6 @@
       const scoped = scopedTransactions();
       const warnCountAll = scoped.filter(isIncomplete).length;
 
-      // Update global warning badge on bottom nav
       const navBadge = document.getElementById('navWarnBadge');
       navBadge.textContent = warnCountAll;
       navBadge.classList.toggle('hidden', warnCountAll === 0);
@@ -1381,14 +1351,13 @@
     }
 
     function renderSummaryTab(scoped, warnTotal) {
-      document.getElementById('subTitle').textContent =
-        `Tahun ${state.year} • ${scoped.length} transaksi (${state.milikFilter === 'ALL' ? 'Pribadi & Kantor' : state.milikFilter})`;
+      document.getElementById('subTitle').textContent = `${state.year} • ${scoped.length} transaksi`;
 
       const warnBanner = document.getElementById('warnBanner');
       warnBanner.classList.toggle('hidden', warnTotal === 0);
       document.getElementById('warnBannerCount').textContent = warnTotal;
 
-      let totalIn = 0, totalOut = 0, outCount = 0;
+      let totalIn = 0, totalOut = 0;
       const catMap = {};
       const monthIn = Array(12).fill(0);
       const monthOut = Array(12).fill(0);
@@ -1402,7 +1371,6 @@
           if (mIdx >= 0 && mIdx < 12) monthIn[mIdx] += t.nominal;
         } else if (t.tipe === 'Pengeluaran Riil') {
           totalOut += t.nominal;
-          outCount++;
           catMap[t.kategori] = (catMap[t.kategori] || 0) + t.nominal;
           if (mIdx >= 0 && mIdx < 12) monthOut[mIdx] += t.nominal;
         }
@@ -1411,11 +1379,9 @@
       const net = totalIn - totalOut;
       document.getElementById('kpiIn').textContent = fmtRp(totalIn);
       document.getElementById('kpiOut').textContent = fmtRp(totalOut);
-      document.getElementById('kpiOutCount').textContent = `${outCount} transaksi pengeluaran`;
       document.getElementById('kpiWarn').textContent = warnTotal;
       document.getElementById('kpiNet').textContent = (net < 0 ? '-' : '') + fmtRp(Math.abs(net));
 
-      // Bar chart bulanan (Jan-Des)
       const barCtx = document.getElementById('monthlyBarChart').getContext('2d');
       if (state.barChart) state.barChart.destroy();
       state.barChart = new Chart(barCtx, {
@@ -1423,8 +1389,8 @@
         data: {
           labels: BULAN_SHORT,
           datasets: [
-            { label: 'Pemasukan', data: monthIn, backgroundColor: '#2563eb', borderRadius: 5 },
-            { label: 'Pengeluaran', data: monthOut, backgroundColor: '#f43f5e', borderRadius: 5 }
+            { label: 'Masuk', data: monthIn, backgroundColor: '#2563eb', borderRadius: 5 },
+            { label: 'Keluar', data: monthOut, backgroundColor: '#f43f5e', borderRadius: 5 }
           ]
         },
         options: {
@@ -1433,8 +1399,7 @@
           onClick: (_, elements) => {
             if (elements.length > 0) {
               const idx = elements[0].index;
-              const ym = state.year + '-' + String(idx + 1).padStart(2, '0');
-              state.selectedMonth = ym;
+              state.selectedMonth = state.year + '-' + String(idx + 1).padStart(2, '0');
               switchTab('bulanan');
             }
           },
@@ -1450,7 +1415,7 @@
             }
           },
           plugins: {
-            legend: { labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 11 } } },
+            legend: { labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } },
             tooltip: {
               backgroundColor: '#1a2742',
               titleColor: '#f0f3f8',
@@ -1463,7 +1428,6 @@
         }
       });
 
-      // Donut chart kategori
       const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
       const catList = document.getElementById('catList');
       catList.innerHTML = catEntries.length
@@ -1475,7 +1439,7 @@
               </span>
               <strong>${fmtRp(val)}</strong>
             </div>`).join('')
-        : '<div class="empty-state">Belum ada pengeluaran pada filter ini.</div>';
+        : '<div class="empty-state">Kosong</div>';
 
       const donutCtx = document.getElementById('catChart').getContext('2d');
       if (state.donutChart) state.donutChart.destroy();
@@ -1524,14 +1488,13 @@
       const months = [...new Set(scoped.map(t => t.bulan))].filter(m => /^\d{4}-\d{2}$/.test(m)).sort().reverse();
       if (!months.length) {
         document.getElementById('monthPills').innerHTML = '';
-        document.getElementById('monthlyTxList').innerHTML = '<div class="empty-state">Belum ada transaksi pada filter ini.</div>';
+        document.getElementById('monthlyTxList').innerHTML = '<div class="empty-state">Kosong</div>';
         return;
       }
       if (!state.selectedMonth || !months.includes(state.selectedMonth)) {
         state.selectedMonth = months[0];
       }
 
-      // Render month pills with yellow dot if month has incomplete tx
       document.getElementById('monthPills').innerHTML = months.map(ym => {
         const hasWarn = scoped.some(t => t.bulan === ym && isIncomplete(t));
         return `<button class="month-pill ${ym === state.selectedMonth ? 'active' : ''}" onclick="selectMonth('${ym}')">
@@ -1539,7 +1502,7 @@
         </button>`;
       }).join('');
 
-      document.getElementById('monthlySub').textContent = `Menampilkan transaksi ${formatMonthLabel(state.selectedMonth)}`;
+      document.getElementById('monthlySub').textContent = formatMonthLabel(state.selectedMonth);
 
       const monthItems = scoped.filter(t => t.bulan === state.selectedMonth);
       let mIn = 0, mOut = 0;
@@ -1554,8 +1517,7 @@
       netEl.textContent = (mNet < 0 ? '-' : '') + fmtRp(Math.abs(mNet));
       netEl.style.color = mNet >= 0 ? 'var(--green)' : 'var(--red)';
 
-      const warnInMonth = monthItems.filter(isIncomplete).length;
-      document.getElementById('monthlyWarnCount').textContent = warnInMonth;
+      document.getElementById('monthlyWarnCount').textContent = monthItems.filter(isIncomplete).length;
 
       const q = document.getElementById('monthlySearch').value.trim().toLowerCase();
       const filtered = monthItems
@@ -1569,7 +1531,7 @@
 
       document.getElementById('monthlyTxList').innerHTML = filtered.length
         ? filtered.map(buildTxCard).join('')
-        : '<div class="empty-state">Tidak ada transaksi cocok pada bulan ini.</div>';
+        : '<div class="empty-state">Tidak ada transaksi</div>';
     }
 
     function renderCekTab(scopedArg) {
@@ -1586,13 +1548,10 @@
         })
         .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
 
-      document.getElementById('cekSub').textContent = items.length
-        ? `${items.length} transaksi perlu dicek. Ubah kategori langsung atau klik Edit.`
-        : 'Semua transaksi sudah rapi!';
-
+      document.getElementById('cekSub').textContent = items.length ? `${items.length} item` : 'Bersih';
       document.getElementById('cekTxList').innerHTML = items.length
         ? items.map(buildTxCard).join('')
-        : '<div class="empty-state">Tidak ada transaksi yang perlu dicek.</div>';
+        : '<div class="empty-state">Tidak ada transaksi perlu dicek</div>';
     }
 
     function loadMoreAll() {
@@ -1614,10 +1573,10 @@
         .sort((a, b) => sortDir === 'ASC' ? a.tanggal.localeCompare(b.tanggal) : b.tanggal.localeCompare(a.tanggal));
 
       const shown = filtered.slice(0, state.allLimit);
-      document.getElementById('semuaSub').textContent = `Menampilkan ${shown.length} dari ${filtered.length} transaksi`;
+      document.getElementById('semuaSub').textContent = `${shown.length}/${filtered.length}`;
       document.getElementById('allTxList').innerHTML = shown.length
         ? shown.map(buildTxCard).join('')
-        : '<div class="empty-state">Tidak ada transaksi ditemukan.</div>';
+        : '<div class="empty-state">Tidak ada transaksi</div>';
       document.getElementById('loadMoreWrap').classList.toggle('hidden', shown.length >= filtered.length);
     }
 
@@ -1671,7 +1630,6 @@
     async function saveEditModal() {
       if (!state.editingId) return;
 
-      // Bersihkan teks placeholder agar kartu kuning langsung hilang setelah disimpan
       const cleanText = (str) => str
         .replace(/\s*\(cek platform[^)]*\)/gi, '')
         .replace(/\s*\(cek nama[^)]*\)/gi, '')
@@ -1692,7 +1650,7 @@
       };
       const id = state.editingId;
       closeEditModal();
-      await quickUpdate(id, updates, 'Transaksi berhasil diperbarui');
+      await quickUpdate(id, updates, 'Tersimpan');
     }
 
     if ('serviceWorker' in navigator) {
