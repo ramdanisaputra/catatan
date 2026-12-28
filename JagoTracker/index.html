@@ -1422,23 +1422,31 @@
     }
 
     async function saveEditModal() {
-      if (!state.editingId) return;
-      const updates = {
-        merchant: document.getElementById('editMerchant').value.trim(),
-        detail: document.getElementById('editDetail').value.trim(),
-        kantong: document.getElementById('editKantong').value.trim(),
-        tipe: document.getElementById('editTipe').value,
-        kategori: document.getElementById('editKategori').value,
-        milik: document.getElementById('editMilik').value,
-        statusReimburse: document.getElementById('editMilik').value === 'Kantor'
-          ? document.getElementById('editReimburse').value
-          : '-',
-        catatan: document.getElementById('editCatatan').value.trim()
-      };
-      const id = state.editingId;
-      closeEditModal();
-      await quickUpdate(id, updates, 'Transaksi berhasil diperbarui');
-    }
+  if (!state.editingId) return;
+
+  const cleanText = (str) => str
+    .replace(/\s*\(cek platform[^)]*\)/gi, '')
+    .replace(/\s*\(cek nama[^)]*\)/gi, '')
+    .replace(/perlu cek/gi, '')
+    .trim();
+
+  const updates = {
+    merchant: document.getElementById('editMerchant').value.trim(),
+    detail: cleanText(document.getElementById('editDetail').value),
+    kantong: cleanText(document.getElementById('editKantong').value),
+    tipe: document.getElementById('editTipe').value,
+    kategori: document.getElementById('editKategori').value,
+    milik: document.getElementById('editMilik').value,
+    statusReimburse: document.getElementById('editMilik').value === 'Kantor'
+      ? document.getElementById('editReimburse').value
+      : '-',
+    catatan: document.getElementById('editCatatan').value.trim()
+  };
+
+  const id = state.editingId;
+  closeEditModal();
+  await quickUpdate(id, updates, 'Transaksi berhasil diperbarui');
+}
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
