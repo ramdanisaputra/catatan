@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Donquihote Studio | PROJECT TAHUNAN</title>
+  <link rel="icon" type="image/png" href="./White_Logo_Final_wtext_.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#090d16">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #090d16;
+      color: #e2e8f0;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    input, select, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    main, section, .overflow-x-auto { max-width: 100%; min-width: 0; }
+    .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+    .nav-active {
+      background: linear-gradient(90deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+    }
+    .nav-idle { color: #94a3b8; }
+    .nav-idle:hover { background: rgba(255,255,255,0.06); color: #f8fafc; }
+    .mob-active { color: #818cf8; font-weight: 700; }
+    .mob-idle { color: #64748b; }
+    select option { background: #0f172a; color: #f8fafc; }
+  </style>
+</head>
+<body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col lg:flex-row pb-24 lg:pb-0 overflow-x-hidden">
+
+  <!-- PIN Lock Overlay (Dark Theme) -->
+  <div id="pinOverlay" class="fixed inset-0 z-[100] bg-[#060911] flex items-center justify-center p-4">
+    <div class="bg-[#0f172a] border border-indigo-500/30 rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-950 border border-indigo-500/40 p-2 flex items-center justify-center shadow-md">
+        <img src="./White_Logo_Final_wtext_.png" alt="Donquihote Studio" class="w-full h-full object-contain"
+          onerror="this.classList.add('hidden'); document.getElementById('pinLogoFallback').classList.remove('hidden');" />
+        <span id="pinLogoFallback" class="hidden text-indigo-300 font-extrabold text-xl">D</span>
+      </div>
+      <div>
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 text-[10px] font-extrabold uppercase tracking-wider mb-1">Mode Gelap</span>
+        <h2 class="font-extrabold text-white text-xl tracking-tight">PROJECT TAHUNAN</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Masukkan PIN untuk membuka tracker project</p>
+      </div>
+      <form onsubmit="unlockApp(event)" class="space-y-3">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" required
+          placeholder="••••••"
+          class="w-full text-center text-xl tracking-[0.4em] font-bold rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <p id="pinError" class="text-xs text-rose-400 font-medium hidden">PIN salah. Coba lagi.</p>
+        <button id="btnUnlock" type="submit"
+          class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-900/50 transition">
+          Masuk
+        </button>
+      </form>
+      <a href="./index.html" class="inline-block text-xs text-slate-400 hover:text-blue-300 underline pt-1">← Kembali ke Finance (Terang)</a>
+    </div>
+  </div>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 w-full bg-[#0b1020]/95 backdrop-blur border-b border-slate-800 text-white px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-lg">
+    <div class="flex items-center gap-2 min-w-0">
+      <img src="./White_Logo_Final_wtext_.png" alt="Logo" class="h-8 max-w-[78px] p-1 rounded-xl object-contain bg-white/5 border border-white/10 shrink-0"
+        onerror="this.classList.add('hidden'); document.getElementById('mobLogoFallback').classList.remove('hidden');" />
+      <div id="mobLogoFallback" class="hidden w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0">D</div>
+      <div class="min-w-0 leading-tight">
+        <span class="block text-sm font-extrabold tracking-wide text-indigo-300 truncate">PROJECT</span>
+        <select id="mobYearSelect" onchange="switchYear(this.value)"
+          class="bg-transparent text-slate-200 text-[11px] font-semibold focus:outline-none max-w-[96px] -ml-0.5">
+          <option value="ALL">Semua</option>
+        </select>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <a href="./index.html" title="Kembali ke Finance (Tema Terang)"
+        class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-blue-50 hover:bg-white text-blue-700 transition">
+        💰 Finance
+      </a>
+      <button onclick="lockApp()" title="Kunci Dashboard" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">🔒</button>
+      <button onclick="openProjectModal()" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg">+ Baru</button>
+    </div>
+  </header>
+
+  <!-- Desktop Sidebar (Dark) -->
+  <aside class="hidden lg:flex w-64 bg-[#0b1020] border-r border-slate-800/80 text-white flex-col shrink-0 shadow-2xl">
+    <div class="px-5 py-5 border-b border-slate-800/80 space-y-3.5">
+      <div class="flex items-center gap-3">
+        <img src="./White_Logo_Final_wtext_.png" alt="Logo" class="h-11 max-w-[120px] p-1.5 rounded-xl object-contain bg-white/5 border border-white/10 shrink-0"
+          onerror="this.classList.add('hidden'); document.getElementById('deskLogoFallback').classList.remove('hidden');" />
+        <div id="deskLogoFallback" class="hidden w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-base shrink-0">D</div>
+        <div class="min-w-0">
+          <span class="font-bold text-slate-200 text-xs tracking-tight block leading-tight">Donquihote Studio</span>
+          <p class="text-[11px] text-indigo-300/80 mt-0.5 truncate">Tracker Project &amp; Profit</p>
+        </div>
+      </div>
+
+      <!-- Identitas Halaman Besar -->
+      <div class="bg-indigo-500/15 border border-indigo-400/30 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+        <div>
+          <span class="block text-[9px] uppercase tracking-widest text-indigo-300 font-bold">Mode Gelap</span>
+          <span class="block text-lg font-extrabold tracking-tight text-white leading-tight">PROJECT</span>
+          <span class="block text-xs font-bold tracking-wider text-indigo-300 leading-none">TAHUNAN</span>
+        </div>
+        <span class="text-2xl">🚀</span>
+      </div>
+
+      <!-- Tombol Kembali ke Finance (Tema Terang) -->
+      <a href="./index.html"
+        class="w-full py-2.5 px-3 rounded-xl bg-[#f0f5ff] hover:bg-white border border-blue-200 text-[#0b1f3a] text-xs font-bold flex items-center justify-between transition shadow-sm">
+        <span>💰 Finance (Kas)</span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Terang →</span>
+      </a>
+
+      <div>
+        <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1 font-semibold">Filter Tahun Tab</label>
+        <select id="deskYearSelect" onchange="switchYear(this.value)"
+          class="w-full bg-slate-900 text-white text-xs font-bold rounded-xl px-3 py-2 border border-slate-700 focus:outline-none cursor-pointer">
+          <option value="ALL">Semua Tahun</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="p-3.5 pb-1">
+      <button onclick="openProjectModal()" class="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-950/60 transition flex items-center justify-center gap-2">
+        <span class="text-lg leading-none">+</span> Tambah Project
+      </button>
+    </div>
+
+    <nav class="p-3.5 flex flex-col gap-1.5 text-sm font-medium">
+      <button data-page="overview" onclick="goPage('overview')" class="nav-btn nav-active flex items-center gap-3 px-4 py-2.5 rounded-xl transition">
+        <span>📊</span> Ringkasan
+      </button>
+      <button data-page="list" onclick="goPage('list')" class="nav-btn nav-idle flex items-center gap-3 px-4 py-2.5 rounded-xl transition">
+        <span>📁</span> Daftar Project
+      </button>
+      <button data-page="monthly" onclick="goPage('monthly')" class="nav-btn nav-idle flex items-center gap-3 px-4 py-2.5 rounded-xl transition">
+        <span>📈</span> Profit Bulanan
+      </button>
+      <button data-page="sedekah" onclick="goPage('sedekah')" class="nav-btn nav-idle flex items-center gap-3 px-4 py-2.5 rounded-xl transition">
+        <span>🌙</span> Sedekah 2,5%
+      </button>
+    </nav>
+
+    <div class="mt-auto p-4 border-t border-slate-800/80 space-y-2.5">
+      <button onclick="promptCreateYearTab()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-indigo-300 transition">
+        + Buat Tab Tahun Baru
+      </button>
+      <a id="sideSheetLink" href="#" target="_blank" class="block text-center text-xs font-medium text-indigo-300 hover:text-white underline">
+        Buka Google Sheets ↗
+      </a>
+      <button onclick="lockApp()" class="w-full py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-xs font-semibold text-slate-300 transition">
+        🔒 Kunci Dashboard
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 min-w-0 max-w-full overflow-x-hidden p-4 sm:p-6 lg:p-8 lg:max-w-[1440px] mx-auto w-full">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2.5 mb-1">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold uppercase tracking-wider shadow-sm shadow-indigo-900/50">
+            🚀 PROJECT TAHUNAN
+          </span>
+          <span class="text-[11px] font-semibold text-slate-400">Omset, Profit &amp; Sedekah • Tema Gelap</span>
+        </div>
+        <h1 id="pageTitle" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Ringkasan Project</h1>
+        <p id="pageSub" class="text-xs sm:text-sm text-slate-400 mt-0.5">Rekap nilai kontrak, budget masuk, biaya produksi, bonus &amp; real profit.</p>
+      </div>
+      <div class="hidden lg:flex items-center gap-3">
+        <button onclick="loadData()" class="px-4 py-2.5 text-xs font-semibold rounded-xl border border-slate-700 bg-slate-900 text-indigo-300 hover:bg-slate-800 transition">
+          ↻ Sync Data
+        </button>
+        <button onclick="openProjectModal()" class="px-6 py-3 text-sm font-bold rounded-2xl bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-lg shadow-indigo-950/60 flex items-center gap-2">
+          <span class="text-lg leading-none">+</span> Tambah Project Baru
+        </button>
+      </div>
+    </div>
+
+    <div id="loadingBar" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-indigo-950/80 border border-indigo-500/40 text-indigo-200 text-xs font-medium flex items-center gap-2">
+      <span class="inline-block w-2 h-2 rounded-full bg-indigo-400 animate-pulse shrink-0"></span>
+      <span id="loadingText">Memuat data Project Tahunan &amp; sinkronisasi Finance...</span>
+    </div>
+
+    <!-- ==================== PAGE 1: RINGKASAN ==================== -->
+    <section id="page-overview" class="space-y-5 w-full min-w-0">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <div class="bg-gradient-to-br from-indigo-600 to-violet-800 text-white rounded-2xl p-5 shadow-lg shadow-indigo-950/50 min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-100">Total Real Profit</p>
+          <p id="kpiProfit" class="text-2xl font-extrabold mt-1.5 break-words">Rp 0</p>
+          <p id="kpiSedekahTarget" class="text-xs text-indigo-100/90 mt-1">Sedekah 2,5%: Rp 0</p>
+        </div>
+        <div class="bg-[#0f172a] rounded-2xl border border-slate-800 p-5 shadow-sm min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Omset (Nilai Kontrak)</p>
+          <p id="kpiOmset" class="text-2xl font-bold text-white mt-1.5 break-words">Rp 0</p>
+          <p id="kpiCount" class="text-xs text-indigo-300 mt-1">0 project</p>
+        </div>
+        <div class="bg-[#0f172a] rounded-2xl border border-slate-800 p-5 shadow-sm min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Budget Masuk</p>
+          <p id="kpiMasuk" class="text-2xl font-bold text-emerald-400 mt-1.5 break-words">Rp 0</p>
+          <p id="kpiPiutang" class="text-xs text-amber-400 mt-1">Piutang: Rp 0</p>
+        </div>
+        <div class="bg-[#0f172a] rounded-2xl border border-slate-800 p-5 shadow-sm min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-rose-400">Biaya Produksi + Bonus</p>
+          <p id="kpiBiayaTotal" class="text-2xl font-bold text-rose-400 mt-1.5 break-words">Rp 0</p>
+          <p id="kpiBiayaSplit" class="text-xs text-slate-400 mt-1">Prod: Rp 0 • Bonus: Rp 0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-[#0f172a] rounded-2xl border border-slate-800 p-4 sm:p-5 min-w-0">
+          <h2 class="text-sm font-semibold text-white mb-3">Perbandingan Omset, Masuk &amp; Profit per Tahun</h2>
+          <div class="relative h-64 w-full"><canvas id="yearSummaryChart"></canvas></div>
+        </div>
+        <div class="bg-[#0f172a] rounded-2xl border border-slate-800 p-4 sm:p-5 min-w-0">
+          <h2 class="text-sm font-semibold text-white mb-3">Komposisi Biaya Project</h2>
+          <div class="relative h-64 w-full"><canvas id="costSplitChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="bg-[#0f172a] rounded-2xl border border-slate-800 overflow-hidden w-full min-w-0">
+        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-white">Rangkuman Tahunan Project</h2>
+          <span class="text-xs text-indigo-300 font-medium shrink-0">Klik baris untuk buka tahun →</span>
+        </div>
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-sm text-left">
+            <thead class="text-[11px] text-slate-400 uppercase bg-slate-900/80 border-b border-slate-800">
+              <tr>
+                <th class="px-4 py-3">Tahun</th>
+                <th class="px-3 py-3 text-center">Project</th>
+                <th class="px-3 py-3 text-right">Omset</th>
+                <th class="px-3 py-3 text-right">Budget Masuk</th>
+                <th class="px-3 py-3 text-right">Biaya Prod.</th>
+                <th class="px-3 py-3 text-right">Bonus</th>
+                <th class="px-3 py-3 text-right">Real Profit</th>
+                <th class="px-4 py-3 text-right">Piutang</th>
+              </tr>
+            </thead>
+            <tbody id="yearSummaryBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: DAFTAR PROJECT ==================== -->
+    <section id="page-list" class="hidden space-y-4 w-full min-w-0">
+      <div class="bg-[#0f172a] rounded-2xl border border-slate-800 p-3.5 flex flex-wrap gap-2.5 items-center">
+        <input id="pjSearch" oninput="renderProjectsTable()" type="text" placeholder="Cari nama project, klien, tipe, atau #tag..."
+          class="flex-1 min-w-[180px] text-sm rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="pjStatusFilter" onchange="renderProjectsTable()"
+          class="text-sm rounded-xl bg-slate-900 border border-slate-700 text-slate-200 px-3 py-2">
+          <option value="ALL">Semua Status</option>
+          <option value="Lunas">Lunas</option>
+          <option value="Belum Lunas">Belum Lunas</option>
+          <option value="Draft">Draft</option>
+        </select>
+        <select id="pjSyncFilter" onchange="renderProjectsTable()"
+          class="text-sm rounded-xl bg-slate-900 border border-slate-700 text-slate-200 px-3 py-2">
+          <option value="ALL">Semua Sumber</option>
+          <option value="SYNCED">Live Sync #tag</option>
+          <option value="MANUAL">Manual / Historis</option>
+        </select>
+      </div>
+
+      <div class="bg-[#0f172a] rounded-2xl border border-slate-800 overflow-hidden w-full min-w-0">
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-sm text-left">
+            <thead class="text-[11px] text-slate-400 uppercase bg-slate-900/80 border-b border-slate-800">
+              <tr>
+                <th class="px-4 py-3">Tahun</th>
+                <th class="px-3 py-3">Project / Klien</th>
+                <th class="px-3 py-3">Sync Tag</th>
+                <th class="px-3 py-3 text-right">Nilai Kontrak</th>
+                <th class="px-3 py-3 text-right">Masuk</th>
+                <th class="px-3 py-3 text-right">Prod + Bonus</th>
+                <th class="px-3 py-3 text-right">Real Profit</th>
+                <th class="px-3 py-3 text-right">Piutang</th>
+                <th class="px-3 py-3 text-center">Status</th>
+                <th class="px-3 py-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="projectsTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: PROFIT BULANAN (CASH-BASIS) ==================== -->
+    <section id="page-monthly" class="hidden space-y-5 w-full min-w-0">
+      <div class="bg-[#0f172a] rounded-2xl border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-white">Profit Bulanan (Cash-Basis Murni dari Finance)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Dihitung dari arus kas aktual masuk dikurangi total pengeluaran pada spreadsheet <span class="text-indigo-300 font-semibold">Donquihote Finance Tracker</span>.</p>
+        </div>
+        <select id="monthlyYearSelect" onchange="renderMonthlyProfit()"
+          class="text-sm font-bold rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2">
+        </select>
+      </div>
+
+      <div class="bg-[#0f172a] rounded-2xl border border-slate-800 p-4 sm:p-5 min-w-0">
+        <div class="relative h-64 sm:h-72 w-full"><canvas id="monthlyProfitChart"></canvas></div>
+      </div>
+
+      <div class="bg-[#0f172a] rounded-2xl border border-slate-800 overflow-hidden w-full min-w-0">
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-sm text-left">
+            <thead class="text-[11px] text-slate-400 uppercase bg-slate-900/80 border-b border-slate-800">
+              <tr>
+                <th class="px-4 py-3">Bulan</th>
+                <th class="px-3 py-3 text-right">Pemasukan</th>
+                <th class="px-3 py-3 text-right">Biaya Prod.</th>
+                <th class="px-3 py-3 text-right">Bonus</th>
+                <th class="px-3 py-3 text-right">Gaji</th>
+                <th class="px-3 py-3 text-right">Operasional</th>
+                <th class="px-3 py-3 text-right">Total Keluar</th>
+                <th class="px-4 py-3 text-right">Real Profit</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyProfitBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: SEDEKAH RAMADHAN 2,5% ==================== -->
+    <section id="page-sedekah" class="hidden space-y-5 w-full min-w-0">
+      <div class="bg-gradient-to-r from-emerald-950 to-slate-900 border border-emerald-500/30 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Perhitungan Lintas Tahun</p>
+          <h2 class="text-lg font-extrabold text-white mt-0.5">Sedekah Ramadhan (2,5% dari Real Profit)</h2>
+          <p class="text-xs text-slate-300 mt-1">Catat realisasi pembayaran kapan saja (misal Ramadhan tahun berikutnya). Opsi centang tersedia untuk sekaligus mencatat ke pengeluaran <span class="font-semibold text-blue-300">Finance</span>.</p>
+        </div>
+        <button onclick="openSedekahModal()" class="shrink-0 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg transition">
+          + Catat Sedekah
+        </button>
+      </div>
+
+      <div id="sedekahCards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <div class="bg-[#0f172a] rounded-2xl border border-slate-800 overflow-hidden w-full min-w-0">
+        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-white">Riwayat Pembayaran (`Sedekah_Log`)</h3>
+          <span id="sedekahLogCount" class="text-xs text-emerald-300 font-semibold">0 catatan</span>
+        </div>
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-sm text-left">
+            <thead class="text-[11px] text-slate-400 uppercase bg-slate-900/80 border-b border-slate-800">
+              <tr>
+                <th class="px-4 py-3">Tanggal</th>
+                <th class="px-3 py-3">Untuk Profit</th>
+                <th class="px-3 py-3">Keterangan</th>
+                <th class="px-3 py-3 text-center">Masuk Finance</th>
+                <th class="px-4 py-3 text-right">Nominal</th>
+                <th class="px-3 py-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="sedekahLogBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav (Dark) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0b1020] border-t border-slate-800 px-1 py-1.5 flex justify-around items-center text-[10px]">
+    <button data-mob="overview" onclick="goPage('overview')" class="mob-btn mob-active flex flex-col items-center gap-0.5 px-2 py-1">
+      <span class="text-base">📊</span><span>Ringkas</span>
+    </button>
+    <button data-mob="list" onclick="goPage('list')" class="mob-btn mob-idle flex flex-col items-center gap-0.5 px-2 py-1">
+      <span class="text-base">📁</span><span>Project</span>
+    </button>
+    <button data-mob="monthly" onclick="goPage('monthly')" class="mob-btn mob-idle flex flex-col items-center gap-0.5 px-2 py-1">
+      <span class="text-base">📈</span><span>Bulanan</span>
+    </button>
+    <button data-mob="sedekah" onclick="goPage('sedekah')" class="mob-btn mob-idle flex flex-col items-center gap-0.5 px-2 py-1">
+      <span class="text-base">🌙</span><span>Sedekah</span>
+    </button>
+  </nav>
+
+  <!-- Modal Tambah / Edit Project -->
+  <div id="projectModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#0f172a] border border-slate-700 rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/70">
+        <div>
+          <h3 id="pmTitle" class="font-bold text-white">Tambah Project Baru</h3>
+          <p class="text-[11px] text-indigo-300">Tersimpan langsung ke tab tahunan di Google Sheets</p>
+        </div>
+        <button onclick="closeProjectModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <form id="projectForm" onsubmit="submitProject(event)" class="p-5 space-y-3.5 text-sm">
+        <input id="pRow" type="hidden" />
+        <input id="pId" type="hidden" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Tahun Tab</label>
+            <input id="pYear" type="number" min="2020" max="2100" required class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Sumber / Klien</label>
+            <input id="pFrom" type="text" placeholder="Contoh: Kemendikdasmen" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Nama Project *</label>
+          <input id="pNama" type="text" required placeholder="Contoh: Buku Interaktif Pusbuk" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Tipe Project</label>
+            <input id="pType" type="text" placeholder="WebGL / AR / Installation" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Sync Tag <span class="text-indigo-400">(tanpa spasi)</span></label>
+            <input id="pTag" type="text" placeholder="#Pusbuk2026" class="w-full rounded-xl bg-slate-900 border border-indigo-500/40 text-indigo-200 px-3 py-2 font-mono text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Tgl Masuk</label>
+            <input id="pTglMasuk" type="date" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Deadline</label>
+            <input id="pDeadline" type="date" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Nilai Kontrak (Rp)</label>
+            <input id="pNilai" type="text" inputmode="numeric" oninput="this.value = formatRupiahInput(this.value)" placeholder="0" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Budget Masuk (Rp)</label>
+            <input id="pMasuk" type="text" inputmode="numeric" oninput="this.value = formatRupiahInput(this.value)" placeholder="0" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-emerald-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Biaya Produksi (Rp)</label>
+            <input id="pBiaya" type="text" inputmode="numeric" oninput="this.value = formatRupiahInput(this.value)" placeholder="0" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-rose-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Bonus Tim (Rp)</label>
+            <input id="pBonus" type="text" inputmode="numeric" oninput="this.value = formatRupiahInput(this.value)" placeholder="0" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-amber-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Status Pembayaran</label>
+            <select id="pStatus" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2">
+              <option value="Belum Lunas">Belum Lunas</option>
+              <option value="Lunas">Lunas</option>
+              <option value="Draft">Draft</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Status Sedekah</label>
+            <select id="pSedekahStatus" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2">
+              <option value="BELUM">BELUM</option>
+              <option value="SUDAH">SUDAH</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Deskripsi / Catatan</label>
+          <textarea id="pDesc" rows="2" placeholder="Catatan singkat project..." class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2"></textarea>
+        </div>
+        <p class="text-[11px] text-slate-400 bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+          💡 Jika <strong class="text-indigo-300">Sync Tag</strong> diisi dan sudah ada transaksi ber-tag sama di <strong class="text-blue-300">Finance</strong>, angka Budget Masuk, Biaya Produksi, dan Bonus otomatis diambil live dari Finance.
+        </p>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeProjectModal()" class="px-4 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800">Batal</button>
+          <button id="btnSaveProject" type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-500 shadow-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Catat Sedekah -->
+  <div id="sedekahModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#0f172a] border border-emerald-500/30 rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-emerald-950/40">
+        <div>
+          <h3 class="font-bold text-white">Catat Pembayaran Sedekah</h3>
+          <p class="text-[11px] text-emerald-300">Masuk ke tab Sedekah_Log</p>
+        </div>
+        <button onclick="closeSedekahModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <form id="sedekahForm" onsubmit="submitSedekah(event)" class="p-5 space-y-3.5 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Untuk Tahun Profit</label>
+            <select id="sYear" required class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Tanggal Bayar</label>
+            <input id="sTanggal" type="date" required class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Nominal Bayar (Rp)</label>
+          <input id="sNominal" type="text" inputmode="numeric" required oninput="this.value = formatRupiahInput(this.value)" placeholder="Contoh: 500.000"
+            class="w-full rounded-xl bg-slate-900 border border-emerald-500/40 text-emerald-300 font-bold px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Keterangan</label>
+          <input id="sKet" type="text" placeholder="Sedekah Ramadhan 2027 (Profit 2026)" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2" />
+        </div>
+        <label class="flex items-start gap-2.5 text-xs text-slate-300 bg-slate-900/70 border border-slate-800 rounded-xl p-3 cursor-pointer">
+          <input id="sRecordFinance" type="checkbox" onchange="document.getElementById('sFinanceBox').classList.toggle('hidden', !this.checked)" class="mt-0.5 rounded border-slate-600 text-emerald-500" />
+          <span>Catat juga sebagai <strong class="text-blue-300">Pengeluaran (Sedekah)</strong> di spreadsheet Finance</span>
+        </label>
+        <div id="sFinanceBox" class="hidden grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">File Finance</label>
+            <select id="sFinanceFile" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2 text-xs"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Akun</label>
+            <input id="sAkun" type="text" value="Bank BCA" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeSedekahModal()" class="px-4 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800">Batal</button>
+          <button id="btnSaveSedekah" type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-500 shadow-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxABchtKhCoIZZ2g1cPfXPD7ZZkpN8MyGBeAihLBHcj5WKxMrMRRody8kYJ8f1Rhdyq/exec';
+
+    let appPin = sessionStorage.getItem('dq_pin') || '';
+    let activePage = 'overview';
+    let selectedYear = 'ALL';
+    let projState = null;
+    let yearChart = null, costChart = null, monthlyChart = null;
+
+    const PAGE_META = {
+      overview: ['Ringkasan Project', 'Rekap nilai kontrak, budget masuk, biaya produksi, bonus & real profit.'],
+      list: ['Daftar Project', 'Kelola seluruh project per tahun lengkap dengan status sync #tag Finance.'],
+      monthly: ['Profit Bulanan', 'Perhitungan profit cash-basis murni dari transaksi Finance per tahun.'],
+      sedekah: ['Sedekah Ramadhan 2,5%', 'Kewajiban sedekah dari real profit dan riwayat pembayarannya lintas tahun.']
+    };
+
+    const fmtRp = (n) => new Intl.NumberFormat('id-ID', {
+      style: 'currency', currency: 'IDR', minimumFractionDigits: 0
+    }).format(Math.round(n || 0));
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatRupiahInput(val) {
+      const digits = String(val || '').replace(/\D/g, '');
+      if (!digits) return '';
+      return Number(digits).toLocaleString('id-ID');
+    }
+
+    function parseRupiahInput(val) {
+      return Number(String(val || '').replace(/\./g, '').replace(/[^0-9-]/g, '')) || 0;
+    }
+
+    function setLoading(show, text = 'Memuat data Project Tahunan...') {
+      document.getElementById('loadingText').textContent = text;
+      document.getElementById('loadingBar').classList.toggle('hidden', !show);
+    }
+
+    async function apiCall(action, payload = {}, pinOverride = null) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action,
+          pin: pinOverride !== null ? pinOverride : appPin,
+          payload
+        })
+      });
+      const text = await res.text();
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch (_) {
+        throw new Error('RES_NOT_JSON: ' + text.slice(0, 140));
+      }
+      if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan pada server.');
+      return json.data;
+    }
+
+    async function unlockApp(e) {
+      e.preventDefault();
+      const input = document.getElementById('pinInput').value.trim();
+      const btn = document.getElementById('btnUnlock');
+      const errEl = document.getElementById('pinError');
+      btn.disabled = true; btn.textContent = 'Memeriksa...';
+      errEl.classList.add('hidden');
+      try {
+        await apiCall('verifyPin', {}, input);
+        appPin = input;
+        sessionStorage.setItem('dq_pin', appPin);
+        document.getElementById('pinOverlay').classList.add('hidden');
+        await loadData();
+      } catch (err) {
+        errEl.textContent = err.message.includes('UNAUTHORIZED')
+          ? 'PIN salah. Cek APP_PIN di Script Properties.'
+          : ('Gagal: ' + err.message);
+        errEl.classList.remove('hidden');
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinInput').focus();
+      } finally {
+        btn.disabled = false; btn.textContent = 'Masuk';
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem('dq_pin');
+      appPin = '';
+      projState = null;
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').classList.add('hidden');
+      document.getElementById('pinOverlay').classList.remove('hidden');
+    }
+
+    function handleAuthError(err) {
+      if (err && err.message && err.message.includes('UNAUTHORIZED')) {
+        lockApp();
+        return true;
+      }
+      return false;
+    }
+
+    function goPage(page) {
+      activePage = page;
+      ['overview', 'list', 'monthly', 'sedekah'].forEach(p => {
+        document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.page === page;
+        btn.className = `nav-btn ${active ? 'nav-active' : 'nav-idle'} flex items-center gap-3 px-4 py-2.5 rounded-xl transition`;
+      });
+      document.querySelectorAll('.mob-btn').forEach(btn => {
+        const active = btn.dataset.mob === page;
+        btn.className = `mob-btn ${active ? 'mob-active' : 'mob-idle'} flex flex-col items-center gap-0.5 px-2 py-1`;
+      });
+      document.getElementById('pageTitle').textContent = PAGE_META[page][0];
+      document.getElementById('pageSub').textContent = PAGE_META[page][1];
+      if (projState) {
+        if (page === 'monthly') renderMonthlyProfit();
+        if (page === 'list') renderProjectsTable();
+        if (page === 'sedekah') renderSedekahPage();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchYear(val) {
+      selectedYear = val || 'ALL';
+      document.getElementById('deskYearSelect').value = selectedYear;
+      document.getElementById('mobYearSelect').value = selectedYear;
+      if (projState) {
+        renderOverview();
+        renderProjectsTable();
+        if (selectedYear !== 'ALL' && projState.monthlyByYear[selectedYear]) {
+          document.getElementById('monthlyYearSelect').value = selectedYear;
+          renderMonthlyProfit();
+        }
+      }
+    }
+
+    async function loadData() {
+      setLoading(true);
+      try {
+        const data = await apiCall('getProjectsData');
+        projState = data;
+        setLoading(false);
+
+        document.getElementById('sideSheetLink').href = data.spreadsheetUrl || '#';
+
+        const yrOpts = '<option value="ALL">Semua Tahun</option>' +
+          (data.availableYears || []).map(y => `<option value="${y}">${y}</option>`).join('');
+        document.getElementById('deskYearSelect').innerHTML = yrOpts;
+        document.getElementById('mobYearSelect').innerHTML = yrOpts;
+        if (selectedYear !== 'ALL' && !(data.availableYears || []).includes(selectedYear)) {
+          selectedYear = 'ALL';
+        }
+        document.getElementById('deskYearSelect').value = selectedYear;
+        document.getElementById('mobYearSelect').value = selectedYear;
+
+        const mYears = Object.keys(data.monthlyByYear || {}).sort((a, b) => Number(b) - Number(a));
+        document.getElementById('monthlyYearSelect').innerHTML = mYears.length
+          ? mYears.map(y => `<option value="${y}">${y}</option>`).join('')
+          : '<option value="">Belum ada data Finance</option>';
+
+        document.getElementById('sYear').innerHTML = (data.availableYears || []).map(y => `<option value="${y}">${y}</option>`).join('');
+        document.getElementById('sFinanceFile').innerHTML = (data.availableFinanceFiles || [])
+          .map(f => `<option value="${f.id}">${f.year || f.name}</option>`).join('');
+
+        renderOverview();
+        renderProjectsTable();
+        renderMonthlyProfit();
+        renderSedekahPage();
+      } catch (err) {
+        setLoading(false);
+        if (!handleAuthError(err)) alert('Gagal memuat data Project: ' + err.message);
+      }
+    }
+
+    function renderOverview() {
+      if (!projState) return;
+      const ysList = projState.yearSummaries || [];
+      let stats;
+      if (selectedYear === 'ALL') {
+        stats = projState.grandTotal;
+      } else {
+        stats = ysList.find(y => y.year === selectedYear) || {
+          count: 0, omset: 0, budgetMasuk: 0, biayaProduksi: 0, bonus: 0, realProfit: 0, piutang: 0
+        };
+      }
+
+      const targetSedekah = Math.max(0, Math.round((stats.realProfit || 0) * 0.025));
+      document.getElementById('kpiProfit').textContent = fmtRp(stats.realProfit);
+      document.getElementById('kpiSedekahTarget').textContent = 'Sedekah 2,5%: ' + fmtRp(targetSedekah);
+      document.getElementById('kpiOmset').textContent = fmtRp(stats.omset);
+      document.getElementById('kpiCount').textContent = `${stats.count || 0} project (${selectedYear === 'ALL' ? 'semua tahun' : selectedYear})`;
+      document.getElementById('kpiMasuk').textContent = fmtRp(stats.budgetMasuk);
+      document.getElementById('kpiPiutang').textContent = 'Piutang: ' + fmtRp(stats.piutang);
+      document.getElementById('kpiBiayaTotal').textContent = fmtRp((stats.biayaProduksi || 0) + (stats.bonus || 0));
+      document.getElementById('kpiBiayaSplit').textContent = `Prod: ${fmtRp(stats.biayaProduksi)} • Bonus: ${fmtRp(stats.bonus)}`;
+
+      document.getElementById('yearSummaryBody').innerHTML = ysList.length
+        ? ysList.map(y => `
+          <tr onclick="switchYear('${y.year}'); goPage('list')" class="hover:bg-indigo-500/10 cursor-pointer transition ${selectedYear === y.year ? 'bg-indigo-500/10' : ''}">
+            <td class="px-4 py-3 font-extrabold text-white whitespace-nowrap">${y.year}</td>
+            <td class="px-3 py-3 text-center text-xs text-slate-400">${y.count}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-slate-200">${fmtRp(y.omset)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-emerald-400">${fmtRp(y.budgetMasuk)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-rose-400">${fmtRp(y.biayaProduksi)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-amber-400">${fmtRp(y.bonus)}</td>
+            <td class="px-3 py-3 text-right font-bold whitespace-nowrap ${y.realProfit >= 0 ? 'text-indigo-300' : 'text-rose-400'}">${fmtRp(y.realProfit)}</td>
+            <td class="px-4 py-3 text-right font-semibold whitespace-nowrap ${y.piutang > 0 ? 'text-amber-300' : 'text-slate-500'}">${fmtRp(y.piutang)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Belum ada data tab tahunan.</td></tr>';
+
+      const ctxY = document.getElementById('yearSummaryChart').getContext('2d');
+      if (yearChart) yearChart.destroy();
+      yearChart = new Chart(ctxY, {
+        type: 'bar',
+        data: {
+          labels: ysList.map(y => y.year),
+          datasets: [
+            { label: 'Omset', data: ysList.map(y => y.omset), backgroundColor: '#475569', borderRadius: 6 },
+            { label: 'Budget Masuk', data: ysList.map(y => y.budgetMasuk), backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Real Profit', data: ysList.map(y => y.realProfit), backgroundColor: '#6366f1', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { ticks: { color: '#94a3b8', callback: v => (v / 1e6).toFixed(0) + 'jt' }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+
+      const ctxC = document.getElementById('costSplitChart').getContext('2d');
+      if (costChart) costChart.destroy();
+      costChart = new Chart(ctxC, {
+        type: 'doughnut',
+        data: {
+          labels: ['Real Profit', 'Biaya Produksi', 'Bonus Tim'],
+          datasets: [{
+            data: [Math.max(0, stats.realProfit || 0), stats.biayaProduksi || 0, stats.bonus || 0],
+            backgroundColor: ['#6366f1', '#f43f5e', '#f59e0b'],
+            borderColor: '#0f172a',
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    function renderProjectsTable() {
+      if (!projState) return;
+      const q = (document.getElementById('pjSearch').value || '').toLowerCase();
+      const sf = document.getElementById('pjStatusFilter').value;
+      const syf = document.getElementById('pjSyncFilter').value;
+
+      const source = selectedYear === 'ALL' ? (projState.allProjects || []) : (projState.projectsByYear[selectedYear] || []);
+      const filtered = source.filter(p => {
+        if (sf !== 'ALL' && p.status !== sf) return false;
+        if (syf === 'SYNCED' && !p.isSynced) return false;
+        if (syf === 'MANUAL' && p.isSynced) return false;
+        if (q && !(
+          p.namaProject.toLowerCase().includes(q) ||
+          p.projectFrom.toLowerCase().includes(q) ||
+          p.typeProject.toLowerCase().includes(q) ||
+          p.syncTag.toLowerCase().includes(q)
+        )) return false;
+        return true;
+      });
+
+      const body = document.getElementById('projectsTableBody');
+      if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="10" class="px-4 py-10 text-center text-slate-500">Tidak ada project yang cocok.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered.map(p => {
+        const badgeCls = p.status === 'Lunas'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : p.status === 'Belum Lunas'
+            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+            : 'bg-slate-700/40 text-slate-300 border-slate-600/40';
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="px-4 py-3 text-xs font-bold text-indigo-300 whitespace-nowrap">${p.year}</td>
+            <td class="px-3 py-3 min-w-[180px]">
+              <p class="font-semibold text-white leading-snug">${escapeHtml(p.namaProject)}</p>
+              <p class="text-[11px] text-slate-400">${escapeHtml(p.projectFrom || '-')}${p.typeProject ? ' • ' + escapeHtml(p.typeProject) : ''}</p>
+            </td>
+            <td class="px-3 py-3 whitespace-nowrap">
+              ${p.syncTag
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${p.isSynced ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${escapeHtml(p.syncTag)}${p.isSynced ? ' • ' + p.syncedTxCount : ''}</span>`
+                : '<span class="text-[11px] text-slate-600">-</span>'}
+            </td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-slate-200">${fmtRp(p.nilaiProject)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-emerald-400 font-medium">${fmtRp(p.budgetMasuk)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-rose-400">
+              ${fmtRp(p.biayaProduksi + p.bonus)}
+              ${p.bonus > 0 ? `<span class="block text-[10px] text-amber-400">Bonus ${fmtRp(p.bonus)}</span>` : ''}
+            </td>
+            <td class="px-3 py-3 text-right whitespace-nowrap font-bold ${p.realProfit >= 0 ? 'text-indigo-300' : 'text-rose-400'}">${fmtRp(p.realProfit)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap ${p.piutang > 0 ? 'text-amber-300 font-semibold' : 'text-slate-600'}">${fmtRp(p.piutang)}</td>
+            <td class="px-3 py-3 text-center whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${escapeHtml(p.status)}</span>
+            </td>
+            <td class="px-3 py-3 text-center whitespace-nowrap">
+              <button onclick="editProject('${p.year}', ${p.row})" title="Edit" class="p-1.5 rounded-lg text-indigo-300 hover:bg-indigo-500/20">✏️</button>
+              <button onclick="removeProject('${p.year}', ${p.row}, '${escapeHtml(p.namaProject).replace(/'/g, "\\'")}')" title="Hapus" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/20">🗑️</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderMonthlyProfit() {
+      if (!projState) return;
+      const yr = document.getElementById('monthlyYearSelect').value;
+      const list = (projState.monthlyByYear && projState.monthlyByYear[yr]) ? projState.monthlyByYear[yr] : [];
+
+      document.getElementById('monthlyProfitBody').innerHTML = list.length
+        ? list.map(m => `
+          <tr class="hover:bg-slate-800/40">
+            <td class="px-4 py-3 font-semibold text-white whitespace-nowrap">${m.bulan}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-emerald-400">${fmtRp(m.pemasukan)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-rose-300">${fmtRp(m.biayaProduksi)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-amber-300">${fmtRp(m.bonus)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-slate-300">${fmtRp(m.gaji)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-slate-400">${fmtRp(m.operasionalLain)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap text-rose-400">${fmtRp(m.totalPengeluaran)}</td>
+            <td class="px-4 py-3 text-right font-bold whitespace-nowrap ${m.realProfit >= 0 ? 'text-indigo-300' : 'text-rose-400'}">${fmtRp(m.realProfit)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Belum ada data arus kas untuk tahun ini.</td></tr>';
+
+      const ctxM = document.getElementById('monthlyProfitChart').getContext('2d');
+      if (monthlyChart) monthlyChart.destroy();
+      monthlyChart = new Chart(ctxM, {
+        type: 'bar',
+        data: {
+          labels: list.map(m => m.shortLabel),
+          datasets: [
+            { label: 'Pemasukan', data: list.map(m => m.pemasukan), backgroundColor: '#10b981', borderRadius: 5 },
+            { label: 'Total Keluar', data: list.map(m => m.totalPengeluaran), backgroundColor: '#f43f5e', borderRadius: 5 },
+            { label: 'Real Profit', data: list.map(m => m.realProfit), backgroundColor: '#6366f1', borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { ticks: { color: '#94a3b8', callback: v => (v / 1e6).toFixed(0) + 'jt' }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+    }
+
+    function renderSedekahPage() {
+      if (!projState) return;
+      const summaries = projState.sedekahSummary || [];
+      document.getElementById('sedekahCards').innerHTML = summaries.map(s => `
+        <div class="bg-[#0f172a] rounded-2xl border ${s.lunas ? 'border-emerald-500/40' : 'border-slate-800'} p-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-lg font-extrabold text-white">Profit ${s.year}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.lunas ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${s.lunas ? 'LUNAS' : 'BELUM LUNAS'}</span>
+          </div>
+          <div class="text-xs space-y-1 text-slate-400">
+            <div class="flex justify-between"><span>Real Profit</span><span class="text-slate-200 font-medium">${fmtRp(s.realProfit)}</span></div>
+            <div class="flex justify-between"><span>Kewajiban (2,5%)</span><span class="text-indigo-300 font-bold">${fmtRp(s.targetSedekah)}</span></div>
+            <div class="flex justify-between"><span>Sudah Dibayar</span><span class="text-emerald-400 font-semibold">${fmtRp(s.sudahDibayar)}</span></div>
+          </div>
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-[11px] uppercase font-bold text-slate-400">Sisa</span>
+            <span class="text-base font-extrabold ${s.sisaKewajiban > 0 ? 'text-amber-300' : 'text-emerald-400'}">${fmtRp(s.sisaKewajiban)}</span>
+          </div>
+        </div>`).join('');
+
+      const logs = projState.sedekahLog || [];
+      document.getElementById('sedekahLogCount').textContent = `${logs.length} catatan`;
+      document.getElementById('sedekahLogBody').innerHTML = logs.length
+        ? logs.map(l => `
+          <tr class="hover:bg-slate-800/40">
+            <td class="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">${l.tanggalBayar}</td>
+            <td class="px-3 py-3 text-xs font-bold text-indigo-300 whitespace-nowrap">${l.tahunProfit}</td>
+            <td class="px-3 py-3 text-slate-200">${escapeHtml(l.keterangan)}</td>
+            <td class="px-3 py-3 text-center whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.dicatatDiFinance === 'YA' ? 'bg-blue-500/20 text-blue-300' : 'bg-slate-800 text-slate-400'}">${l.dicatatDiFinance}</span>
+            </td>
+            <td class="px-4 py-3 text-right font-bold text-emerald-400 whitespace-nowrap">${fmtRp(l.nominalBayar)}</td>
+            <td class="px-3 py-3 text-center whitespace-nowrap">
+              <button onclick="removeSedekah(${l.row})" title="Hapus" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/20">🗑️</button>
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada pembayaran sedekah tercatat.</td></tr>';
+    }
+
+    function openProjectModal() {
+      document.getElementById('projectForm').reset();
+      document.getElementById('pRow').value = '';
+      document.getElementById('pId').value = '';
+      document.getElementById('pYear').value = (selectedYear !== 'ALL' ? selectedYear : (projState && projState.availableYears[0]) || new Date().getFullYear());
+      document.getElementById('pmTitle').textContent = 'Tambah Project Baru';
+      document.getElementById('btnSaveProject').textContent = 'Simpan';
+      document.getElementById('projectModal').classList.remove('hidden');
+    }
+
+    function editProject(year, row) {
+      if (!projState) return;
+      const p = (projState.projectsByYear[year] || []).find(x => Number(x.row) === Number(row));
+      if (!p) return alert('Data project tidak ditemukan.');
+
+      document.getElementById('pRow').value = p.row;
+      document.getElementById('pId').value = p.projectId;
+      document.getElementById('pYear').value = p.year;
+      document.getElementById('pFrom').value = p.projectFrom;
+      document.getElementById('pNama').value = p.namaProject;
+      document.getElementById('pType').value = p.typeProject;
+      document.getElementById('pTag').value = p.syncTag;
+      document.getElementById('pTglMasuk').value = p.tglMasuk;
+      document.getElementById('pDeadline').value = p.deadline;
+      document.getElementById('pNilai').value = formatRupiahInput(p.nilaiProject);
+      document.getElementById('pMasuk').value = formatRupiahInput(p.budgetMasukLegacy || p.budgetMasuk);
+      document.getElementById('pBiaya').value = formatRupiahInput(p.biayaProdLegacy || p.biayaProduksi);
+      document.getElementById('pBonus').value = formatRupiahInput(p.bonusLegacy || p.bonus);
+      document.getElementById('pStatus').value = p.status || 'Belum Lunas';
+      document.getElementById('pSedekahStatus').value = p.sedekahStatus || 'BELUM';
+      document.getElementById('pDesc').value = p.deskripsi;
+
+      document.getElementById('pmTitle').textContent = 'Edit Project';
+      document.getElementById('btnSaveProject').textContent = 'Update';
+      document.getElementById('projectModal').classList.remove('hidden');
+    }
+
+    function closeProjectModal() {
+      document.getElementById('projectModal').classList.add('hidden');
+    }
+
+    async function submitProject(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveProject');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      try {
+        await apiCall('saveProject', {
+          row: document.getElementById('pRow').value || 0,
+          projectId: document.getElementById('pId').value,
+          year: document.getElementById('pYear').value,
+          projectFrom: document.getElementById('pFrom').value,
+          namaProject: document.getElementById('pNama').value,
+          typeProject: document.getElementById('pType').value,
+          syncTag: document.getElementById('pTag').value,
+          tglMasuk: document.getElementById('pTglMasuk').value,
+          deadline: document.getElementById('pDeadline').value,
+          nilaiProject: parseRupiahInput(document.getElementById('pNilai').value),
+          budgetMasuk: parseRupiahInput(document.getElementById('pMasuk').value),
+          biayaProduksi: parseRupiahInput(document.getElementById('pBiaya').value),
+          bonus: parseRupiahInput(document.getElementById('pBonus').value),
+          status: document.getElementById('pStatus').value,
+          sedekahStatus: document.getElementById('pSedekahStatus').value,
+          deskripsi: document.getElementById('pDesc').value
+        });
+        closeProjectModal();
+        loadData();
+      } catch (err) {
+        if (!handleAuthError(err)) alert('Gagal menyimpan project: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Simpan';
+      }
+    }
+
+    async function removeProject(year, row, nama) {
+      if (!confirm(`Hapus project "${nama}" dari tab ${year}?`)) return;
+      setLoading(true, 'Menghapus project...');
+      try {
+        await apiCall('deleteProject', { year, row });
+        loadData();
+      } catch (err) {
+        setLoading(false);
+        if (!handleAuthError(err)) alert('Gagal menghapus: ' + err.message);
+      }
+    }
+
+    async function promptCreateYearTab() {
+      const nextYr = prompt('Masukkan tahun tab baru (4 digit, contoh: 2027):', String(new Date().getFullYear() + 1));
+      if (!nextYr) return;
+      setLoading(true, `Membuat tab ${nextYr}...`);
+      try {
+        const res = await apiCall('createProjectYearTab', { year: nextYr.trim() });
+        alert(res.created ? `Tab ${res.year} berhasil dibuat!` : `Tab ${res.year} sudah ada.`);
+        selectedYear = res.year;
+        loadData();
+      } catch (err) {
+        setLoading(false);
+        if (!handleAuthError(err)) alert('Gagal membuat tab: ' + err.message);
+      }
+    }
+
+    function openSedekahModal() {
+      document.getElementById('sedekahForm').reset();
+      document.getElementById('sTanggal').valueAsDate = new Date();
+      document.getElementById('sFinanceBox').classList.add('hidden');
+      document.getElementById('sedekahModal').classList.remove('hidden');
+    }
+
+    function closeSedekahModal() {
+      document.getElementById('sedekahModal').classList.add('hidden');
+    }
+
+    async function submitSedekah(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveSedekah');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      try {
+        const nominal = parseRupiahInput(document.getElementById('sNominal').value);
+        if (nominal <= 0) {
+          alert('Nominal sedekah harus lebih dari 0.');
+          return;
+        }
+        await apiCall('recordSedekah', {
+          tahunProfit: document.getElementById('sYear').value,
+          tanggalBayar: document.getElementById('sTanggal').value,
+          nominalBayar: nominal,
+          keterangan: document.getElementById('sKet').value,
+          recordInFinance: document.getElementById('sRecordFinance').checked,
+          financeFileId: document.getElementById('sFinanceFile').value || null,
+          akun: document.getElementById('sAkun').value || 'Bank BCA'
+        });
+        closeSedekahModal();
+        loadData();
+      } catch (err) {
+        if (!handleAuthError(err)) alert('Gagal menyimpan sedekah: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Simpan';
+      }
+    }
+
+    async function removeSedekah(row) {
+      if (!confirm('Hapus catatan pembayaran sedekah ini dari Sedekah_Log?')) return;
+      setLoading(true, 'Menghapus catatan...');
+      try {
+        await apiCall('deleteSedekah', { row });
+        loadData();
+      } catch (err) {
+        setLoading(false);
+        if (!handleAuthError(err)) alert('Gagal menghapus: ' + err.message);
+      }
+    }
+
+    (async function initAuth() {
+      if (!appPin) {
+        document.getElementById('pinOverlay').classList.remove('hidden');
+        return;
+      }
+      try {
+        await apiCall('verifyPin', {}, appPin);
+        document.getElementById('pinOverlay').classList.add('hidden');
+        loadData();
+      } catch (_) {
+        lockApp();
+      }
+    })();
+  </script>
+</body>
+</html>
