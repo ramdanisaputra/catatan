@@ -223,6 +223,50 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* SALDO KANTONG PRIBADI */
+    .balance-section { margin-bottom: 16px; }
+    .balance-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) { .balance-grid { grid-template-columns: 1fr; } }
+    .balance-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .balance-box.total {
+      background: rgba(52, 211, 153, 0.08);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .balance-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      margin-bottom: 4px;
+    }
+    .balance-val {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .balance-box.total .balance-val { color: var(--green); }
+    .balance-sub {
+      font-size: 11px;
+      color: #8496b2;
+      margin-top: 4px;
+    }
+    .balance-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.45;
     }
 
     /* KPI GRID (2x2) */
@@ -628,6 +672,34 @@
           <span>Cek Sekarang →</span>
         </div>
 
+        <!-- POSISI SALDO REAL (DEBIT JAGO & MAIN POCKET) -->
+        <div class="card balance-section">
+          <div class="card-title">
+            <span>Posisi Saldo Pribadi (Debit Jago & Main Pocket)</span>
+            <button class="btn btn-ghost btn-sm" onclick="openBalanceModal()">Atur Acuan</button>
+          </div>
+          <div class="balance-grid">
+            <div class="balance-box">
+              <div class="balance-label">Debit Jago</div>
+              <div id="balDebitNow" class="balance-val">Rp 0</div>
+              <div id="balDebitSub" class="balance-sub">Acuan PDF: -</div>
+            </div>
+            <div class="balance-box">
+              <div class="balance-label">Main Pocket</div>
+              <div id="balMainNow" class="balance-val">Rp 0</div>
+              <div id="balMainSub" class="balance-sub">Acuan PDF: -</div>
+            </div>
+            <div class="balance-box total">
+              <div class="balance-label">Total Saldo Pribadi</div>
+              <div id="balTotalNow" class="balance-val">Rp 0</div>
+              <div id="balTotalSub" class="balance-sub">Debit Jago + Main Pocket</div>
+            </div>
+          </div>
+          <div id="balNote" class="balance-note">
+            Otomatis dihitung dari saldo acuan cutoff PDF + mutasi baru dari <strong>Debit Jago</strong> / <strong>Main Pocket</strong>. Transaksi <strong>Debit Card</strong> (kantor) tidak memotong saldo ini.
+          </div>
+        </div>
+
         <div class="kpi-grid">
           <div class="card kpi-hero">
             <div class="kpi-label">Selisih Bersih (Net)</div>
@@ -786,6 +858,35 @@
     </nav>
   </div>
 
+  <!-- MODAL ATUR SALDO ACUAN -->
+  <div id="balanceModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Atur Saldo Acuan</h3>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.45;">
+        Masukkan saldo akhir dari mutasi PDF atau aplikasi Bank Jago. Transaksi <strong>Debit Jago</strong> / <strong>Main Pocket</strong> setelah tanggal cutoff ini akan dihitung otomatis.
+      </p>
+      <div class="form-group">
+        <label>Tanggal Cutoff Acuan (YYYY-MM-DD)</label>
+        <input id="balInputDate" type="date" />
+      </div>
+      <div class="form-group">
+        <label>Saldo Acuan Debit Jago (Rp)</label>
+        <input id="balInputDebit" type="number" step="0.01" placeholder="1621144.42" />
+      </div>
+      <div class="form-group">
+        <label>Saldo Acuan Main Pocket (Rp)</label>
+        <input id="balInputMain" type="number" step="0.01" placeholder="500000.37" />
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button class="btn btn-ghost btn-sm" onclick="resetBalanceRef()">Reset PDF 25 Des</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="closeBalanceModal()">Batal</button>
+          <button class="btn btn-primary" style="width:auto;padding:9px 18px;" onclick="saveBalanceRef()">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL EDIT TRANSAKSI -->
   <div id="editModal" class="modal-backdrop hidden">
     <div class="modal">
@@ -848,6 +949,31 @@
     const BULAN_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     const CHART_COLORS = ['#ff914d','#3b82f6','#34d399','#a78bfa','#f87171','#fbbf24','#22d3ee','#f472b6','#94a3b8','#a3e635'];
 
+    // Default Saldo Acuan dari hasil rekonsiliasi 2 PDF (cutoff 25 Des 2026)
+    const DEFAULT_BALANCE_REF = {
+      cutoffDate: '2026-12-25',
+      debitJago: 1621144.42,
+      mainPocket: 500000.37
+    };
+    const BALANCE_STORAGE_KEY = 'jago_tracker_balance_ref_v1';
+
+    function loadBalanceRef() {
+      try {
+        const raw = localStorage.getItem(BALANCE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.cutoffDate) {
+            return {
+              cutoffDate: String(parsed.cutoffDate),
+              debitJago: Number(parsed.debitJago) || 0,
+              mainPocket: Number(parsed.mainPocket) || 0
+            };
+          }
+        }
+      } catch (e) {}
+      return { ...DEFAULT_BALANCE_REF };
+    }
+
     let state = {
       pin: sessionStorage.getItem('jago_tracker_pin') || '',
       activeTab: 'ringkas',
@@ -856,6 +982,7 @@
       categories: [],
       types: DEFAULT_TYPES,
       transactions: [],
+      balanceRef: loadBalanceRef(),
       milikFilter: 'Pribadi',
       kantongFilter: 'ALL',
       monthlyTypeFilter: 'ALL',
@@ -869,6 +996,10 @@
     };
 
     const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    const fmtRpExact = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
 
     function normalizeMonthKey(rawBulan, rawTanggal) {
       if (rawBulan && /^\d{4}-\d{2}/.test(String(rawBulan))) {
@@ -899,6 +1030,119 @@
     function isIncomplete(tx) {
       const hay = [tx.kategori, tx.detail, tx.kantong].join(' ').toLowerCase();
       return hay.includes('perlu cek') || hay.includes('cek platform') || hay.includes('cek nama');
+    }
+
+    // Identifikasi kantong pribadi untuk perhitungan saldo real.
+    // "Debit Card" (kantor) sengaja TIDAK dimasukkan!
+    function getPersonalBalancePocket(tx) {
+      const k = String(tx.kantong || '').toLowerCase().trim();
+      const d = String(tx.detail || '').toLowerCase().trim();
+      if (k.includes('debit card') || d.includes('debit card')) return null;
+      if (tx.milik === 'Kantor') return null;
+      if (k.includes('debit jago') || k === '105921384181') return 'debit';
+      if (k.includes('main pocket') || k === '102684322793') return 'main';
+      return null;
+    }
+
+    function renderBalanceCard() {
+      const ref = state.balanceRef;
+      const cutoff = ref.cutoffDate; // YYYY-MM-DD
+
+      let debitDelta = 0, debitCount = 0;
+      let mainDelta = 0, mainCount = 0;
+      let skippedDebitCard = 0;
+
+      state.transactions.forEach(t => {
+        const txDate = String(t.tanggal || '').substring(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(txDate)) return;
+        if (txDate <= cutoff) return; // hanya mutasi setelah tanggal cutoff
+
+        const k = String(t.kantong || '').toLowerCase();
+        const d = String(t.detail || '').toLowerCase();
+        if (k.includes('debit card') || d.includes('debit card')) {
+          skippedDebitCard++;
+          return;
+        }
+
+        const pocket = getPersonalBalancePocket(t);
+        if (!pocket) return;
+
+        // Tentukan arah arus uang (Pemasukan +, selain itu -)
+        let signed = 0;
+        if (t.tipe === 'Pemasukan') {
+          signed = Number(t.nominal) || 0;
+        } else if (t.tipe === 'Pengeluaran Riil' || t.tipe === 'Pajak Bank') {
+          signed = -(Number(t.nominal) || 0);
+        } else {
+          return;
+        }
+
+        if (pocket === 'debit') {
+          debitDelta += signed;
+          debitCount++;
+        } else if (pocket === 'main') {
+          mainDelta += signed;
+          mainCount++;
+        }
+      });
+
+      const debitNow = ref.debitJago + debitDelta;
+      const mainNow = ref.mainPocket + mainDelta;
+      const totalNow = debitNow + mainNow;
+
+      document.getElementById('balDebitNow').textContent = fmtRpExact(debitNow);
+      document.getElementById('balDebitSub').textContent =
+        `Acuan ${cutoff}: ${fmtRp(ref.debitJago)}` + (debitCount ? ` • ${debitCount} mutasi (${debitDelta >= 0 ? '+' : '-'}${fmtRp(Math.abs(debitDelta))})` : ' • belum ada mutasi baru');
+
+      document.getElementById('balMainNow').textContent = fmtRpExact(mainNow);
+      document.getElementById('balMainSub').textContent =
+        `Acuan ${cutoff}: ${fmtRp(ref.mainPocket)}` + (mainCount ? ` • ${mainCount} mutasi (${mainDelta >= 0 ? '+' : '-'}${fmtRp(Math.abs(mainDelta))})` : ' • belum ada mutasi baru');
+
+      document.getElementById('balTotalNow').textContent = fmtRpExact(totalNow);
+      document.getElementById('balTotalSub').textContent =
+        `Total Debit Jago + Main Pocket`;
+
+      let note = `Dihitung dari saldo acuan cutoff <strong>${cutoff}</strong> + mutasi baru dari <strong>Debit Jago</strong> / <strong>Main Pocket</strong>.`;
+      if (skippedDebitCard > 0) {
+        note += ` (${skippedDebitCard} transaksi <strong>Debit Card</strong> kantor otomatis dilewati.)`;
+      } else {
+        note += ` Transaksi <strong>Debit Card</strong> (kantor) tidak memotong saldo ini.`;
+      }
+      document.getElementById('balNote').innerHTML = note;
+    }
+
+    function openBalanceModal() {
+      document.getElementById('balInputDate').value = state.balanceRef.cutoffDate;
+      document.getElementById('balInputDebit').value = state.balanceRef.debitJago;
+      document.getElementById('balInputMain').value = state.balanceRef.mainPocket;
+      document.getElementById('balanceModal').classList.remove('hidden');
+    }
+
+    function closeBalanceModal() {
+      document.getElementById('balanceModal').classList.add('hidden');
+    }
+
+    function saveBalanceRef() {
+      const cutoffDate = document.getElementById('balInputDate').value.trim();
+      const debitJago = parseFloat(document.getElementById('balInputDebit').value);
+      const mainPocket = parseFloat(document.getElementById('balInputMain').value);
+      if (!cutoffDate || isNaN(debitJago) || isNaN(mainPocket)) {
+        showToast('Lengkapi tanggal dan nominal saldo acuan.');
+        return;
+      }
+      state.balanceRef = { cutoffDate, debitJago, mainPocket };
+      try { localStorage.setItem(BALANCE_STORAGE_KEY, JSON.stringify(state.balanceRef)); } catch (e) {}
+      closeBalanceModal();
+      renderBalanceCard();
+      showToast('Saldo acuan diperbarui');
+    }
+
+    function resetBalanceRef() {
+      state.balanceRef = { ...DEFAULT_BALANCE_REF };
+      try { localStorage.setItem(BALANCE_STORAGE_KEY, JSON.stringify(state.balanceRef)); } catch (e) {}
+      closeBalanceModal();
+      renderBalanceCard();
+      showToast('Saldo acuan direset ke PDF 25 Des 2026');
     }
 
     function showToast(msg, ms = 2400) {
@@ -1127,7 +1371,10 @@
       navBadge.textContent = warnCountAll;
       navBadge.classList.toggle('hidden', warnCountAll === 0);
 
-      if (state.activeTab === 'ringkas') renderSummaryTab(scoped, warnCountAll);
+      if (state.activeTab === 'ringkas') {
+        renderBalanceCard();
+        renderSummaryTab(scoped, warnCountAll);
+      }
       if (state.activeTab === 'bulanan') renderMonthlyTab(scoped);
       if (state.activeTab === 'cek') renderCekTab(scoped);
       if (state.activeTab === 'semua') renderSemuaTab(scoped);
@@ -1422,31 +1669,31 @@
     }
 
     async function saveEditModal() {
-  if (!state.editingId) return;
+      if (!state.editingId) return;
 
-  const cleanText = (str) => str
-    .replace(/\s*\(cek platform[^)]*\)/gi, '')
-    .replace(/\s*\(cek nama[^)]*\)/gi, '')
-    .replace(/perlu cek/gi, '')
-    .trim();
+      // Bersihkan teks placeholder agar kartu kuning langsung hilang setelah disimpan
+      const cleanText = (str) => str
+        .replace(/\s*\(cek platform[^)]*\)/gi, '')
+        .replace(/\s*\(cek nama[^)]*\)/gi, '')
+        .replace(/perlu cek/gi, '')
+        .trim();
 
-  const updates = {
-    merchant: document.getElementById('editMerchant').value.trim(),
-    detail: cleanText(document.getElementById('editDetail').value),
-    kantong: cleanText(document.getElementById('editKantong').value),
-    tipe: document.getElementById('editTipe').value,
-    kategori: document.getElementById('editKategori').value,
-    milik: document.getElementById('editMilik').value,
-    statusReimburse: document.getElementById('editMilik').value === 'Kantor'
-      ? document.getElementById('editReimburse').value
-      : '-',
-    catatan: document.getElementById('editCatatan').value.trim()
-  };
-
-  const id = state.editingId;
-  closeEditModal();
-  await quickUpdate(id, updates, 'Transaksi berhasil diperbarui');
-}
+      const updates = {
+        merchant: document.getElementById('editMerchant').value.trim(),
+        detail: cleanText(document.getElementById('editDetail').value),
+        kantong: cleanText(document.getElementById('editKantong').value),
+        tipe: document.getElementById('editTipe').value,
+        kategori: document.getElementById('editKategori').value,
+        milik: document.getElementById('editMilik').value,
+        statusReimburse: document.getElementById('editMilik').value === 'Kantor'
+          ? document.getElementById('editReimburse').value
+          : '-',
+        catatan: document.getElementById('editCatatan').value.trim()
+      };
+      const id = state.editingId;
+      closeEditModal();
+      await quickUpdate(id, updates, 'Transaksi berhasil diperbarui');
+    }
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
