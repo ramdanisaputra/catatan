@@ -69,28 +69,31 @@
   </div>
 
   <!-- Mobile Top Header -->
-  <header class="lg:hidden sticky top-0 z-30 w-full bg-[#0b1020]/95 backdrop-blur border-b border-slate-800 text-white px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-lg">
-    <div class="flex items-center gap-2 min-w-0">
-      <img src="./White_Logo_Final_wtext_.png" alt="Logo" class="h-8 max-w-[78px] p-1 rounded-xl object-contain bg-white/5 border border-white/10 shrink-0"
+  <header class="lg:hidden sticky top-0 z-30 w-full bg-[#0b1020]/95 backdrop-blur border-b border-slate-800 text-white px-2.5 py-2 flex items-center justify-between gap-2 shadow-lg">
+    <div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
+      <img src="./White_Logo_Final_wtext_.png" alt="Logo" class="h-7 max-w-[56px] p-1 rounded-lg object-contain bg-white/5 border border-white/10 shrink-0"
         onerror="this.classList.add('hidden'); document.getElementById('mobLogoFallback').classList.remove('hidden');" />
-      <div id="mobLogoFallback" class="hidden w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0">D</div>
-      <div class="min-w-0 leading-tight">
-        <span class="block text-sm font-extrabold tracking-wide text-indigo-300 truncate">PROJECT</span>
-        <select id="mobYearSelect" onchange="switchYear(this.value)"
-          class="bg-transparent text-slate-200 text-[11px] font-semibold focus:outline-none max-w-[96px] -ml-0.5">
-          <option value="ALL">Semua</option>
-        </select>
+      <div id="mobLogoFallback" class="hidden w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0">D</div>
+      <div class="min-w-0 leading-tight overflow-hidden">
+        <span class="block text-xs font-extrabold tracking-wide text-indigo-300 truncate">PROJECT</span>
+        <div class="relative inline-flex items-center max-w-full">
+          <select id="mobYearSelect" onchange="switchYear(this.value)"
+            class="appearance-none bg-transparent text-slate-200 text-[11px] font-semibold focus:outline-none pr-4 max-w-full truncate">
+            <option value="ALL">Semua</option>
+          </select>
+          <span class="pointer-events-none absolute right-0.5 text-[9px] text-indigo-300/80">▾</span>
+        </div>
       </div>
     </div>
-    <div class="flex items-center gap-1.5 shrink-0">
+    <div class="flex items-center gap-1 shrink-0">
       <button type="button" onclick="toggleHideNominal()" title="Sembunyikan/Tampilkan Nominal" aria-label="Sembunyikan atau tampilkan nominal"
-        class="btn-eye-toggle p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition"></button>
+        class="btn-eye-toggle p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition"></button>
       <a href="./index.html" title="Buka Finance Tracker" aria-label="Buka Finance Tracker"
-        class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-white text-[#0b1f3a] border border-blue-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition">
+        class="px-2 py-1.5 rounded-xl bg-blue-50 hover:bg-white text-[#0b1f3a] border border-blue-200 text-[10px] font-bold flex items-center gap-1 whitespace-nowrap transition">
         <span>💰</span><span>Finance</span>
       </a>
-      <button onclick="lockApp()" title="Kunci Dashboard" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">🔒</button>
-      <button onclick="openProjectModal()" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg">+ Baru</button>
+      <button onclick="lockApp()" title="Kunci Dashboard" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">🔒</button>
+      <button onclick="openProjectModal()" class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg whitespace-nowrap">+ Baru</button>
     </div>
   </header>
 
