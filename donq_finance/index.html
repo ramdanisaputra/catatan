@@ -118,6 +118,9 @@
       <button data-page="monthly" onclick="goPage('monthly')" class="nav-btn nav-idle flex items-center gap-3 px-4 py-2.5 rounded-xl transition">
         <span>📅</span> Rincian Per Bulan
       </button>
+      <button data-page="projects" onclick="goPage('projects')" class="nav-btn nav-idle flex items-center gap-3 px-4 py-2.5 rounded-xl transition">
+        <span>🏷️</span> Rekap Project
+      </button>
       <button data-page="fixed" onclick="goPage('fixed')" class="nav-btn nav-idle flex items-center gap-3 px-4 py-2.5 rounded-xl transition">
         <span>🔁</span> Biaya Tetap
       </button>
@@ -343,6 +346,56 @@
       </div>
     </section>
 
+    <!-- ==================== PAGE: REKAP PROJECT ==================== -->
+    <section id="page-projects" class="hidden space-y-5 w-full min-w-0">
+      <div class="bg-gradient-to-r from-indigo-900 to-blue-800 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-200">Highlight Pengeluaran &amp; Rekap Otomatis</p>
+          <h2 class="text-lg font-bold mt-0.5">Rekap Biaya per Project</h2>
+          <p class="text-xs text-indigo-100/90 mt-1">
+            Cukup tulis <strong class="bg-white/15 px-1.5 py-0.5 rounded font-mono">#NamaProject</strong> di kolom Catatan saat mencatat transaksi. Contoh: <span class="font-mono">Sewa proyektor #Pusbuk2026</span>
+          </p>
+        </div>
+        <button onclick="openModal()" class="shrink-0 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 transition">
+          + Catat dg Tag
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-2xl border border-indigo-100 p-4 sm:p-5 shadow-sm min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-500">Jumlah Project</p>
+          <p id="pjCount" class="text-2xl font-bold text-[#0b1f3a] mt-1.5">0</p>
+          <p id="pjTxCount" class="text-xs text-slate-500 mt-1">0 transaksi ber-tag</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-indigo-100 p-4 sm:p-5 shadow-sm min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Keluar Project</p>
+          <p id="pjTotalExp" class="text-xl sm:text-2xl font-bold text-rose-600 mt-1.5 break-words">Rp 0</p>
+          <p class="text-xs text-slate-500 mt-1">Semua project aktif</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-indigo-100 p-4 sm:p-5 shadow-sm min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Masuk Project</p>
+          <p id="pjTotalInc" class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1.5 break-words">Rp 0</p>
+          <p id="pjTotalNet" class="text-xs text-slate-500 mt-1">Selisih: Rp 0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-indigo-100 p-4 sm:p-5 shadow-sm min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-600">Biaya Terbesar</p>
+          <p id="pjTopName" class="text-base sm:text-lg font-bold text-[#0b1f3a] mt-1.5 truncate">-</p>
+          <p id="pjTopAmt" class="text-xs text-rose-600 font-semibold mt-1">Rp 0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-indigo-100 p-3.5 shadow-sm flex flex-wrap gap-2.5 items-center">
+        <input id="pjSearch" oninput="renderProjectsPage()" type="text" placeholder="Cari nama project..." class="flex-1 min-w-[160px] text-sm rounded-xl border border-indigo-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="pjSort" onchange="renderProjectsPage()" class="text-sm rounded-xl border border-indigo-200 px-3 py-2 bg-white">
+          <option value="expense_desc">Urut: Biaya Terbesar</option>
+          <option value="count_desc">Urut: Item Terbanyak</option>
+          <option value="name_asc">Urut: Nama A-Z</option>
+        </select>
+      </div>
+
+      <div id="projectsContainer" class="space-y-3"></div>
+    </section>
+
     <!-- ==================== PAGE 3: BIAYA TETAP BULANAN ==================== -->
     <section id="page-fixed" class="hidden space-y-5 w-full min-w-0">
       <div class="bg-gradient-to-r from-[#0b1f3a] to-blue-800 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -403,7 +456,10 @@
     <!-- ==================== PAGE 4: LOG TRANSAKSI ==================== -->
     <section id="page-transactions" class="hidden space-y-4 w-full min-w-0">
       <div class="bg-white rounded-2xl border border-blue-100 p-3.5 shadow-sm flex flex-wrap gap-2.5 items-center">
-        <input id="txSearch" oninput="renderTxTable()" type="text" placeholder="Cari project, keperluan, [$USD]..." class="flex-1 min-w-[160px] w-full sm:w-auto text-sm rounded-xl border border-blue-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <input id="txSearch" oninput="renderTxTable()" type="text" placeholder="Cari #project, keperluan, [$USD]..." class="flex-1 min-w-[160px] w-full sm:w-auto text-sm rounded-xl border border-blue-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <select id="txProjectFilter" onchange="renderTxTable()" class="flex-1 sm:flex-none text-sm rounded-xl border border-indigo-200 bg-indigo-50/50 text-indigo-800 font-medium px-3 py-2">
+          <option value="ALL">Semua Project</option>
+        </select>
         <select id="txMonthFilter" onchange="renderTxTable()" class="flex-1 sm:flex-none text-sm rounded-xl border border-blue-200 px-3 py-2 bg-white">
           <option value="ALL">Semua Bulan</option>
         </select>
@@ -503,19 +559,22 @@
 
   <!-- Mobile Bottom Nav -->
   <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-blue-100 px-1 py-1.5 flex justify-around items-center text-[10px] shadow-[0_-2px_10px_rgba(11,31,58,0.06)]">
-    <button data-mob="overview" onclick="goPage('overview')" class="mob-btn mob-active flex flex-col items-center gap-0.5 px-2 py-1">
+    <button data-mob="overview" onclick="goPage('overview')" class="mob-btn mob-active flex flex-col items-center gap-0.5 px-1.5 py-1">
       <span class="text-base">📊</span><span>Ringkas</span>
     </button>
-    <button data-mob="allyears" onclick="goPage('allyears')" class="mob-btn mob-idle flex flex-col items-center gap-0.5 px-2 py-1">
+    <button data-mob="allyears" onclick="goPage('allyears')" class="mob-btn mob-idle flex flex-col items-center gap-0.5 px-1.5 py-1">
       <span class="text-base">🗂️</span><span>Semua</span>
     </button>
-    <button data-mob="monthly" onclick="goPage('monthly')" class="mob-btn mob-idle flex flex-col items-center gap-0.5 px-2 py-1">
+    <button data-mob="monthly" onclick="goPage('monthly')" class="mob-btn mob-idle flex flex-col items-center gap-0.5 px-1.5 py-1">
       <span class="text-base">📅</span><span>Bulanan</span>
     </button>
-    <button data-mob="fixed" onclick="goPage('fixed')" class="mob-btn mob-idle flex flex-col items-center gap-0.5 px-2 py-1">
+    <button data-mob="projects" onclick="goPage('projects')" class="mob-btn mob-idle flex flex-col items-center gap-0.5 px-1.5 py-1">
+      <span class="text-base">🏷️</span><span>Project</span>
+    </button>
+    <button data-mob="fixed" onclick="goPage('fixed')" class="mob-btn mob-idle flex flex-col items-center gap-0.5 px-1.5 py-1">
       <span class="text-base">🔁</span><span>Rutin</span>
     </button>
-    <button data-mob="transactions" onclick="goPage('transactions')" class="mob-btn mob-idle flex flex-col items-center gap-0.5 px-2 py-1">
+    <button data-mob="transactions" onclick="goPage('transactions')" class="mob-btn mob-idle flex flex-col items-center gap-0.5 px-1.5 py-1">
       <span class="text-base">🧾</span><span>Log</span>
     </button>
   </nav>
@@ -569,8 +628,9 @@
           <p id="currencyHint" class="text-[11px] text-blue-600 mt-1 hidden"></p>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Catatan</label>
-          <input id="fCatatan" type="text" placeholder="Nama project / keperluan..." class="w-full rounded-xl border border-blue-200 px-3 py-2" />
+          <label class="block text-xs font-medium text-slate-600 mb-1">Catatan <span class="text-indigo-600 font-normal">(gunakan #Project untuk highlight)</span></label>
+          <input id="fCatatan" type="text" placeholder="Contoh: Beli kabel HDMI #NamaProject" class="w-full rounded-xl border border-blue-200 px-3 py-2" />
+          <div id="tagSuggestions" class="flex flex-wrap gap-1.5 mt-1.5"></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -611,7 +671,220 @@
     let appState = null;
     let allYearsCache = null;
     let selectedMonthIdx = new Date().getMonth();
+    let expandedProjectKeys = new Set();
     let barChart = null, doughnutChart = null, lineChart = null, allYearsChart = null;
+
+    // ==================== PROJECT HASHTAG HELPERS ====================
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function extractProjectTags(text) {
+      const s = String(text || '');
+      const matches = s.match(/(?:^|\s)#([A-Za-z0-9][A-Za-z0-9_\-]*)/g) || [];
+      const seen = new Set();
+      const tags = [];
+      matches.forEach(m => {
+        const clean = m.trim().slice(1);
+        const key = clean.toLowerCase();
+        if (clean && !seen.has(key)) {
+          seen.add(key);
+          tags.push({ key, label: clean });
+        }
+      });
+      return tags;
+    }
+
+    function formatCatatanWithTags(text, fallback = '', clickable = true) {
+      const raw = String(text || fallback || '').trim();
+      if (!raw) return '-';
+      const escaped = escapeHtml(raw);
+      return escaped.replace(/(^|\s)(#[A-Za-z0-9][A-Za-z0-9_\-]*)/g, (_, pre, tag) => {
+        const key = tag.slice(1).toLowerCase();
+        if (clickable) {
+          return `${pre}<button type="button" onclick="event.stopPropagation(); filterByProject('${key}')" title="Lihat transaksi ${tag}" class="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 hover:bg-indigo-200 transition">${tag}</button>`;
+        }
+        return `${pre}<span class="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">${tag}</span>`;
+      });
+    }
+
+    function getProjectSummaryMap() {
+      const map = new Map();
+      if (!appState || !appState.transactions) return map;
+
+      appState.transactions.forEach(t => {
+        const tags = extractProjectTags(t.catatan);
+        if (!tags.length) return;
+        tags.forEach(tag => {
+          if (!map.has(tag.key)) {
+            map.set(tag.key, {
+              key: tag.key,
+              label: tag.label,
+              expense: 0,
+              income: 0,
+              count: 0,
+              items: []
+            });
+          }
+          const entry = map.get(tag.key);
+          entry.count += 1;
+          if (t.tipe === 'Pemasukan') entry.income += Number(t.nominal) || 0;
+          else entry.expense += Number(t.nominal) || 0;
+          entry.items.push(t);
+        });
+      });
+
+      return map;
+    }
+
+    function filterByProject(projectKey) {
+      if (!appState) return;
+      populateProjectFilter();
+      document.getElementById('txProjectFilter').value = projectKey;
+      goPage('transactions');
+      renderTxTable();
+    }
+
+    function populateProjectFilter() {
+      const sel = document.getElementById('txProjectFilter');
+      if (!sel) return;
+      const currentVal = sel.value || 'ALL';
+      const map = getProjectSummaryMap();
+      const sorted = Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label));
+      sel.innerHTML = '<option value="ALL">Semua Project</option>' +
+        '<option value="TAGGED">Semua Ber-Tag (#)</option>' +
+        sorted.map(p => `<option value="${p.key}">#${escapeHtml(p.label)} (${p.count})</option>`).join('');
+      if ([...sel.options].some(o => o.value === currentVal)) sel.value = currentVal;
+    }
+
+    function renderTagSuggestions() {
+      const box = document.getElementById('tagSuggestions');
+      if (!box) return;
+      const map = getProjectSummaryMap();
+      const list = Array.from(map.values()).sort((a, b) => b.count - a.count).slice(0, 8);
+      if (!list.length) {
+        box.innerHTML = '<span class="text-[10px] text-slate-400">Belum ada tag. Contoh: <em>Beli bahan #NamaProject</em></span>';
+        return;
+      }
+      box.innerHTML = '<span class="text-[10px] text-slate-400 self-center mr-1">Tag aktif:</span>' +
+        list.map(p => `<button type="button" onclick="appendTagToNote('${escapeHtml(p.label)}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">#${escapeHtml(p.label)}</button>`).join('');
+    }
+
+    function appendTagToNote(label) {
+      const input = document.getElementById('fCatatan');
+      const cur = input.value.trim();
+      const tag = '#' + label;
+      const exists = new RegExp(`(?:^|\\s)${tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\s|$)`, 'i').test(cur);
+      if (exists) return;
+      input.value = cur ? `${cur} ${tag}` : tag;
+      input.focus();
+    }
+
+    function toggleProjectExpand(key) {
+      if (expandedProjectKeys.has(key)) expandedProjectKeys.delete(key);
+      else expandedProjectKeys.add(key);
+      renderProjectsPage();
+    }
+
+    function renderProjectsPage() {
+      if (!appState) return;
+      const map = getProjectSummaryMap();
+      const allProjects = Array.from(map.values());
+
+      let totalExp = 0, totalInc = 0, taggedTxSet = new Set();
+      let topProj = null;
+
+      appState.transactions.forEach(t => {
+        if (extractProjectTags(t.catatan).length > 0) taggedTxSet.add(t.row);
+      });
+
+      allProjects.forEach(p => {
+        totalExp += p.expense;
+        totalInc += p.income;
+        if (!topProj || p.expense > topProj.expense) topProj = p;
+      });
+
+      document.getElementById('pjCount').textContent = allProjects.length;
+      document.getElementById('pjTxCount').textContent = `${taggedTxSet.size} transaksi ber-tag`;
+      document.getElementById('pjTotalExp').textContent = fmtRp(totalExp);
+      document.getElementById('pjTotalInc').textContent = fmtRp(totalInc);
+      document.getElementById('pjTotalNet').textContent = `Selisih: ${fmtRp(totalInc - totalExp)}`;
+      document.getElementById('pjTopName').textContent = topProj ? '#' + topProj.label : '-';
+      document.getElementById('pjTopAmt').textContent = topProj ? fmtRp(topProj.expense) : 'Rp 0';
+
+      const q = (document.getElementById('pjSearch').value || '').toLowerCase().replace(/^#/, '');
+      const sortBy = document.getElementById('pjSort').value;
+
+      const filtered = allProjects
+        .filter(p => !q || p.label.toLowerCase().includes(q))
+        .sort((a, b) => {
+          if (sortBy === 'count_desc') return b.count - a.count;
+          if (sortBy === 'name_asc') return a.label.localeCompare(b.label);
+          return b.expense - a.expense;
+        });
+
+      const container = document.getElementById('projectsContainer');
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-indigo-200 p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-[#0b1f3a]">Belum ada pengeluaran dengan tag #Project</p>
+            <p class="text-xs text-slate-500">Coba catat transaksi atau edit catatan transaksi lama dengan menambahkan <span class="font-mono font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">#NamaProject</span> (kata-katanya bebas).</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const isOpen = expandedProjectKeys.has(p.key);
+        const net = p.income - p.expense;
+        return `
+          <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm overflow-hidden">
+            <div onclick="toggleProjectExpand('${p.key}')" class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-indigo-50/40 transition">
+              <div class="min-w-0 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-sm flex items-center justify-center shrink-0">#</span>
+                <div class="min-w-0">
+                  <p class="font-bold text-[#0b1f3a] text-sm sm:text-base truncate">#${escapeHtml(p.label)}</p>
+                  <p class="text-xs text-slate-500">${p.count} item ${p.income > 0 ? `• Masuk: ${fmtRp(p.income)}` : ''}</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                <div class="text-left sm:text-right">
+                  <p class="text-[10px] uppercase font-semibold text-slate-400">Total Biaya Keluar</p>
+                  <p class="text-base sm:text-lg font-extrabold text-rose-600">${fmtRp(p.expense)}</p>
+                  ${p.income > 0 ? `<p class="text-[11px] font-semibold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">Selisih: ${fmtRp(net)}</p>` : ''}
+                </div>
+                <span class="text-slate-400 text-xs font-bold transition-transform ${isOpen ? 'rotate-180' : ''}">▼</span>
+              </div>
+            </div>
+            ${isOpen ? `
+              <div class="border-t border-indigo-100 bg-slate-50/60 divide-y divide-slate-100">
+                ${p.items.map(t => {
+                  const isInc = t.tipe === 'Pemasukan';
+                  return `
+                    <div class="px-5 py-3 flex items-center justify-between gap-2 text-sm">
+                      <div class="min-w-0 flex-1">
+                        <p class="font-medium text-slate-800 break-words">${formatCatatanWithTags(t.catatan, t.kategori, false)}</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">${t.tanggal} • ${t.kategori} • ${t.akun}</p>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <span class="font-semibold whitespace-nowrap mr-1 ${isInc ? 'text-emerald-600' : 'text-rose-600'}">${isInc ? '+' : '-'}${fmtRp(t.nominal)}</span>
+                        <button onclick="editTx(${t.row})" title="Edit" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 text-xs">✏️</button>
+                        <button onclick="deleteTx(${t.row})" title="Hapus" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs">🗑️</button>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== API & AUTH ====================
 
     async function apiCall(action, payload = {}, pinOverride = null) {
       const res = await fetch(API_URL, {
@@ -688,8 +961,9 @@
       overview: ['Ringkasan Keuangan', 'Rekap kas bank, saldo PayPal USD, pemasukan & pengeluaran.'],
       allyears: ['Rangkuman Semua Tahun', 'Akumulasi & perbandingan keuangan Donquihote Studio lintas tahun.'],
       monthly: ['Rincian Per Bulan', 'Penjabaran detail setiap pemasukan dan pengeluaran per bulan.'],
+      projects: ['Rekap Biaya per Project', 'Otomatis merangkum transaksi yang ditandai #NamaProject di Catatan.'],
       fixed: ['Biaya Tetap Bulanan', 'Kelola & catat otomatis pengeluaran rutin seperti admin, listrik, dan langganan.'],
-      transactions: ['Log Transaksi', 'Seluruh riwayat transaksi (termasuk USD & biaya rutin).'],
+      transactions: ['Log Transaksi', 'Seluruh riwayat transaksi (termasuk USD, #project & biaya rutin).'],
       usd: ['USD & Kurs PayPal', 'Pantau saldo Dollar, spread konversi PayPal, dan kurs harian.'],
       settings: ['Persiapan Tahun Baru', 'Buat salinan spreadsheet baru di folder yang sama.']
     };
@@ -757,7 +1031,7 @@
 
     function goPage(page) {
       activePage = page;
-      ['overview', 'allyears', 'monthly', 'fixed', 'transactions', 'usd', 'settings'].forEach(p => {
+      ['overview', 'allyears', 'monthly', 'projects', 'fixed', 'transactions', 'usd', 'settings'].forEach(p => {
         document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -766,7 +1040,7 @@
       });
       document.querySelectorAll('.mob-btn').forEach(btn => {
         const active = btn.dataset.mob === page;
-        btn.className = `mob-btn ${active ? 'mob-active' : 'mob-idle'} flex flex-col items-center gap-0.5 px-2 py-1`;
+        btn.className = `mob-btn ${active ? 'mob-active' : 'mob-idle'} flex flex-col items-center gap-0.5 px-1.5 py-1`;
       });
       document.getElementById('pageTitle').textContent = PAGE_META[page][0];
       document.getElementById('pageSub').textContent = PAGE_META[page][1];
@@ -774,6 +1048,7 @@
       if (appState) syncYearSelects(appState.availableFiles, activeFileId || appState.settings.activeFileId);
       if (page === 'allyears') loadAllYears(false);
       if (page === 'monthly' && appState) renderMonthlyDetail(selectedMonthIdx);
+      if (page === 'projects' && appState) renderProjectsPage();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -829,9 +1104,11 @@
         '<option value="ALL">Semua Bulan</option>' +
         data.monthlyRecap.map(r => `<option value="${r.index}">${r.bulan}</option>`).join('');
 
+      populateProjectFilter();
       renderRecapTable(data.monthlyRecap);
       renderMonthSelect(data.monthlyRecap);
       renderMonthlyDetail(selectedMonthIdx);
+      renderProjectsPage();
       renderFixedList(data.fixedCosts || [], data.currentYm);
       renderTxTable();
       renderCharts(data);
@@ -1159,7 +1436,7 @@
         ? incs.map(t => `
           <div class="px-4 py-3 flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1">
-              <p class="text-sm font-medium text-slate-800 truncate">${t.catatan || t.kategori}</p>
+              <p class="text-sm font-medium text-slate-800 break-words">${formatCatatanWithTags(t.catatan, t.kategori, true)}</p>
               <p class="text-[11px] text-slate-400">${t.tanggal} • ${t.kategori}</p>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -1174,8 +1451,8 @@
         ? exps.map(t => `
           <div class="px-4 py-3 flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5">
-                <p class="text-sm font-medium text-slate-800 truncate">${t.catatan || t.kategori}</p>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="text-sm font-medium text-slate-800 break-words">${formatCatatanWithTags(t.catatan, t.kategori, true)}</p>
                 ${t.isFixed ? '<span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-blue-100 text-blue-700 shrink-0">RUTIN</span>' : ''}
               </div>
               <p class="text-[11px] text-slate-400">${t.tanggal} • ${t.kategori}</p>
@@ -1192,6 +1469,7 @@
     function renderTxTable() {
       if (!appState) return;
       const q = document.getElementById('txSearch').value.toLowerCase();
+      const pf = document.getElementById('txProjectFilter') ? document.getElementById('txProjectFilter').value : 'ALL';
       const mf = document.getElementById('txMonthFilter').value;
       const tf = document.getElementById('txTypeFilter').value;
 
@@ -1199,6 +1477,11 @@
         if (mf !== 'ALL' && String(t.monthIdx) !== mf) return false;
         if (tf === 'RUTIN' && !t.isFixed) return false;
         if ((tf === 'Pemasukan' || tf === 'Pengeluaran') && t.tipe !== tf) return false;
+        if (pf !== 'ALL') {
+          const tags = extractProjectTags(t.catatan);
+          if (pf === 'TAGGED' && !tags.length) return false;
+          if (pf !== 'TAGGED' && !tags.some(tg => tg.key === pf)) return false;
+        }
         if (q && !(t.catatan.toLowerCase().includes(q) || t.kategori.toLowerCase().includes(q) || t.akun.toLowerCase().includes(q))) return false;
         return true;
       });
@@ -1214,7 +1497,7 @@
               </td>
               <td class="px-3 py-3 text-slate-800">
                 ${t.isFixed ? '<span class="mr-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700">RUTIN</span>' : ''}
-                ${t.catatan || '-'}
+                ${formatCatatanWithTags(t.catatan, '', true)}
               </td>
               <td class="px-3 py-3 text-xs text-slate-500 whitespace-nowrap">${t.akun}</td>
               <td class="px-4 py-3 text-right font-semibold whitespace-nowrap ${isInc ? 'text-emerald-600' : 'text-rose-600'}">${isInc ? '+' : '-'}${fmtRp(t.nominal)}</td>
@@ -1238,6 +1521,7 @@
       document.getElementById('txModalTitle').textContent = 'Catat Transaksi Biasa';
       document.getElementById('btnSubmit').textContent = 'Simpan';
       document.getElementById('fTanggal').valueAsDate = new Date();
+      renderTagSuggestions();
       onAccountChange();
       document.getElementById('txModal').classList.remove('hidden');
     }
@@ -1266,6 +1550,7 @@
       document.getElementById('fBukti').value = t.buktiUrl || '';
       document.getElementById('fOleh').value = t.inputOleh || '';
 
+      renderTagSuggestions();
       document.getElementById('txModalTitle').textContent = 'Edit Transaksi';
       document.getElementById('btnSubmit').textContent = 'Update';
       updateCurrencyHint();
