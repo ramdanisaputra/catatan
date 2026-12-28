@@ -618,6 +618,7 @@
           <button class="icon-btn" title="Tambah Tahun" onclick="addNewYear()">+</button>
         </div>
         <div class="top-right">
+          <button id="eyeToggleBtn" class="icon-btn" title="Sembunyikan / Tampilkan nominal" onclick="toggleHideAmounts()" aria-label="Toggle nominal"></button>
           <button class="btn btn-blue btn-sm" onclick="syncGmailNow()">↻ Sync</button>
           <button class="icon-btn" title="Kunci" onclick="lockApp()">🔒</button>
         </div>
@@ -922,6 +923,9 @@
       mainPocket: 33.25
     };
     const BALANCE_STORAGE_KEY = 'jago_tracker_balance_ref_v2';
+    const HIDE_AMOUNTS_KEY = 'jago_tracker_hide_amounts';
+    const EYE_OPEN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
     function loadBalanceRef() {
       try {
@@ -949,6 +953,7 @@
       types: DEFAULT_TYPES,
       transactions: [],
       balanceRef: loadBalanceRef(),
+      hideAmounts: (() => { try { return localStorage.getItem(HIDE_AMOUNTS_KEY) === '1'; } catch (e) { return false; } })(),
       milikFilter: 'Pribadi',
       kantongFilter: 'ALL',
       monthlyTypeFilter: 'ALL',
@@ -961,11 +966,28 @@
       donutChart: null
     };
 
-    const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
-    const fmtRpExact = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID', {
+    const MASKED_RP = 'Rp ••••••';
+    const fmtRp = (n) => state.hideAmounts ? MASKED_RP : ('Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'));
+    const fmtRpExact = (n) => state.hideAmounts ? MASKED_RP : ('Rp ' + (Number(n) || 0).toLocaleString('id-ID', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
-    });
+    }));
+
+    function updateEyeToggleIcon() {
+      const btn = document.getElementById('eyeToggleBtn');
+      if (!btn) return;
+      btn.innerHTML = state.hideAmounts ? EYE_OFF_SVG : EYE_OPEN_SVG;
+      btn.title = state.hideAmounts ? 'Tampilkan nominal' : 'Sembunyikan nominal';
+      btn.style.borderColor = state.hideAmounts ? 'var(--accent)' : '';
+      btn.style.color = state.hideAmounts ? 'var(--accent)' : '';
+    }
+
+    function toggleHideAmounts() {
+      state.hideAmounts = !state.hideAmounts;
+      try { localStorage.setItem(HIDE_AMOUNTS_KEY, state.hideAmounts ? '1' : '0'); } catch (e) {}
+      updateEyeToggleIcon();
+      renderAll();
+    }
 
     function normalizeMonthKey(rawBulan, rawTanggal) {
       if (rawBulan && /^\d{4}-\d{2}/.test(String(rawBulan))) {
@@ -1075,12 +1097,12 @@
 
       document.getElementById('balDebitNow').textContent = fmtRpExact(debitNow);
       document.getElementById('balDebitSub').textContent = debitCount
-        ? `${debitCount} mutasi baru (${debitDelta >= 0 ? '+' : '-'}${fmtRp(Math.abs(debitDelta))})`
+        ? (state.hideAmounts ? `${debitCount} mutasi baru (${MASKED_RP})` : `${debitCount} mutasi baru (${debitDelta >= 0 ? '+' : '-'}${fmtRp(Math.abs(debitDelta))})`)
         : `Acuan ${cutoff}`;
 
       document.getElementById('balMainNow').textContent = fmtRpExact(mainNow);
       document.getElementById('balMainSub').textContent = mainCount
-        ? `${mainCount} mutasi baru (${mainDelta >= 0 ? '+' : '-'}${fmtRp(Math.abs(mainDelta))})`
+        ? (state.hideAmounts ? `${mainCount} mutasi baru (${MASKED_RP})` : `${mainCount} mutasi baru (${mainDelta >= 0 ? '+' : '-'}${fmtRp(Math.abs(mainDelta))})`)
         : `Acuan ${cutoff}`;
 
       document.getElementById('balTotalNow').textContent = fmtRpExact(totalNow);
@@ -1301,7 +1323,7 @@
       const isIn = t.tipe === 'Pemasukan';
       const isNeutral = NEUTRAL_TYPES.includes(t.tipe);
       const amtClass = isNeutral ? 'neutral' : (isIn ? 'in' : 'out');
-      const sign = isNeutral ? '' : (isIn ? '+' : '-');
+      const sign = (isNeutral || state.hideAmounts) ? '' : (isIn ? '+' : '-');
       const catOpts = state.categories.map(c =>
         `<option value="${c}" ${c === t.kategori ? 'selected' : ''}>${c}</option>`
       ).join('');
@@ -1380,7 +1402,7 @@
       document.getElementById('kpiIn').textContent = fmtRp(totalIn);
       document.getElementById('kpiOut').textContent = fmtRp(totalOut);
       document.getElementById('kpiWarn').textContent = warnTotal;
-      document.getElementById('kpiNet').textContent = (net < 0 ? '-' : '') + fmtRp(Math.abs(net));
+      document.getElementById('kpiNet').textContent = state.hideAmounts ? MASKED_RP : ((net < 0 ? '-' : '') + fmtRp(Math.abs(net)));
 
       const barCtx = document.getElementById('monthlyBarChart').getContext('2d');
       if (state.barChart) state.barChart.destroy();
@@ -1410,7 +1432,7 @@
               ticks: {
                 color: '#94a3b8',
                 font: { size: 11 },
-                callback: (v) => v >= 1000000 ? (v / 1000000).toFixed(1).replace('.0','') + 'jt' : (v >= 1000 ? Math.round(v/1000) + 'rb' : v)
+                callback: (v) => state.hideAmounts ? '•••' : (v >= 1000000 ? (v / 1000000).toFixed(1).replace('.0','') + 'jt' : (v >= 1000 ? Math.round(v/1000) + 'rb' : v))
               }
             }
           },
@@ -1514,7 +1536,7 @@
       document.getElementById('mIn').textContent = fmtRp(mIn);
       document.getElementById('mOut').textContent = fmtRp(mOut);
       const netEl = document.getElementById('mNet');
-      netEl.textContent = (mNet < 0 ? '-' : '') + fmtRp(Math.abs(mNet));
+      netEl.textContent = state.hideAmounts ? MASKED_RP : ((mNet < 0 ? '-' : '') + fmtRp(Math.abs(mNet)));
       netEl.style.color = mNet >= 0 ? 'var(--green)' : 'var(--red)';
 
       document.getElementById('monthlyWarnCount').textContent = monthItems.filter(isIncomplete).length;
@@ -1659,6 +1681,7 @@
     document.getElementById('pinInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') loginWithPin();
     });
+    updateEyeToggleIcon();
     if (state.pin) {
       document.getElementById('pinInput').value = state.pin;
       loginWithPin();
