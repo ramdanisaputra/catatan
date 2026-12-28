@@ -47,7 +47,6 @@
         <span id="pinLogoFallback" class="hidden text-white font-extrabold text-xl">D</span>
       </div>
       <div>
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-extrabold uppercase tracking-wider mb-1">Mode Terang</span>
         <h2 class="font-extrabold text-[#0b1f3a] text-xl">FINANCE</h2>
         <p class="text-xs text-slate-500 mt-0.5">Masukkan PIN untuk membuka dashboard</p>
       </div>
@@ -79,9 +78,11 @@
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
-      <a href="./projects.html" title="Buka Project Tahunan (Tema Gelap)"
-        class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-indigo-500/40 transition">
-        🚀 Project
+      <button type="button" onclick="toggleHideNominal()" title="Sembunyikan/Tampilkan Nominal" aria-label="Sembunyikan atau tampilkan nominal"
+        class="btn-eye-toggle p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"></button>
+      <a href="./projects.html" title="Buka Project Tahunan" aria-label="Buka Project Tahunan"
+        class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-indigo-500/40 text-xs flex items-center justify-center transition">
+        🚀
       </a>
       <button onclick="lockApp()" title="Kunci Dashboard" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs">🔒</button>
       <button onclick="openModal()" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-blue-500 hover:bg-blue-400 text-white shadow-lg">+ Catat</button>
@@ -104,17 +105,15 @@
       <!-- Identitas Halaman Besar -->
       <div class="bg-blue-600/20 border border-blue-400/30 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
         <div>
-          <span class="block text-[9px] uppercase tracking-widest text-blue-200 font-bold">Mode Terang</span>
           <span class="block text-xl font-extrabold tracking-tight text-white leading-tight">FINANCE</span>
         </div>
         <span class="text-2xl">💰</span>
       </div>
 
-      <!-- Tombol Pindah ke Project Tahunan (Tema Gelap) -->
-      <a href="./projects.html"
-        class="w-full py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-slate-900 border border-indigo-500/40 text-indigo-200 text-xs font-bold flex items-center justify-between transition shadow-inner">
-        <span>🚀 Project Tahunan</span>
-        <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">Gelap →</span>
+      <!-- Tombol Pindah ke Project Tahunan -->
+      <a href="./projects.html" title="Buka Project Tahunan" aria-label="Buka Project Tahunan"
+        class="w-full py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-slate-900 border border-indigo-500/40 text-indigo-200 text-sm font-bold flex items-center justify-center transition shadow-inner">
+        <span>🚀</span>
       </a>
 
       <div>
@@ -183,12 +182,14 @@
           <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
             💰 FINANCE
           </span>
-          <span class="text-[11px] font-semibold text-slate-400">Kas &amp; Arus Uang • Tema Terang</span>
+          <span class="text-[11px] font-semibold text-slate-400">Kas &amp; Arus Uang</span>
         </div>
         <h1 id="pageTitle" class="text-2xl sm:text-3xl font-extrabold text-[#0b1f3a] tracking-tight">Ringkasan Keuangan</h1>
         <p id="pageSub" class="text-xs sm:text-sm text-slate-500 mt-0.5">Rekap kas bank, saldo PayPal USD, pemasukan &amp; pengeluaran.</p>
       </div>
-      <div class="hidden lg:flex items-center gap-3">
+      <div class="hidden lg:flex items-center gap-2.5">
+        <button type="button" onclick="toggleHideNominal()" title="Sembunyikan/Tampilkan Nominal" aria-label="Sembunyikan atau tampilkan nominal"
+          class="btn-eye-toggle p-2.5 rounded-xl border border-blue-200 bg-white text-blue-700 hover:bg-blue-50 flex items-center justify-center transition"></button>
         <button onclick="refreshCurrentView()" class="px-4 py-2.5 text-xs font-semibold rounded-xl border border-blue-200 bg-white text-blue-700 hover:bg-blue-50 transition">
           ↻ Refresh
         </button>
@@ -695,6 +696,49 @@
     });
     const API_URL = 'https://script.google.com/macros/s/AKfycbxABchtKhCoIZZ2g1cPfXPD7ZZkpN8MyGBeAihLBHcj5WKxMrMRRody8kYJ8f1Rhdyq/exec';
 
+    const HIDE_NOMINAL_KEY = 'dq_hide_nominal';
+    const EYE_OPEN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF_SVG = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.584 10.587A2 2 0 0013.414 13.41M9.88 4.24A9.956 9.956 0 0112 4c4.478 0 8.268 2.943 9.543 7a9.97 9.97 0 01-4.132 5.411M6.228 6.228A9.969 9.969 0 002.458 12c1.274 4.057 5.065 7 9.542 7 1.48 0 2.885-.322 4.15-.899"/></svg>';
+
+    let hideNominal = localStorage.getItem(HIDE_NOMINAL_KEY) === 'true';
+
+    function updateEyeButtons() {
+      document.querySelectorAll('.btn-eye-toggle').forEach(btn => {
+        btn.innerHTML = hideNominal ? EYE_OFF_SVG : EYE_OPEN_SVG;
+        btn.title = hideNominal ? 'Tampilkan Nominal' : 'Sembunyikan Nominal';
+        btn.setAttribute('aria-pressed', hideNominal ? 'true' : 'false');
+      });
+    }
+
+    function toggleHideNominal() {
+      hideNominal = !hideNominal;
+      localStorage.setItem(HIDE_NOMINAL_KEY, hideNominal ? 'true' : 'false');
+      updateEyeButtons();
+      reRenderVisibleData();
+    }
+
+    function reRenderVisibleData() {
+      if (appState) {
+        updateOverviewKpisAndLabels(appState);
+        renderRecapTable(appState.monthlyRecap);
+        renderMonthlyDetail(selectedMonthIdx);
+        renderProjectsPage();
+        renderFixedList(appState.fixedCosts || [], appState.currentYm);
+        renderTxTable();
+      }
+      if (allYearsCache && activePage === 'allyears') {
+        renderAllYears(allYearsCache);
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === HIDE_NOMINAL_KEY) {
+        hideNominal = e.newValue === 'true';
+        updateEyeButtons();
+        reRenderVisibleData();
+      }
+    });
+
     let appPin = sessionStorage.getItem('dq_pin') || '';
     let activeFileId = localStorage.getItem('dq_file_id') || '';
     let activePage = 'overview';
@@ -994,13 +1038,17 @@
       settings: ['Persiapan Tahun Baru', 'Buat salinan spreadsheet baru di folder yang sama.']
     };
 
-    const fmtRp = (n) => new Intl.NumberFormat('id-ID', {
-      style: 'currency', currency: 'IDR', minimumFractionDigits: 0
-    }).format(Math.round(n || 0));
+    const fmtRp = (n) => hideNominal
+      ? 'Rp •••••••'
+      : new Intl.NumberFormat('id-ID', {
+          style: 'currency', currency: 'IDR', minimumFractionDigits: 0
+        }).format(Math.round(n || 0));
 
-    const fmtUsd = (n) => new Intl.NumberFormat('en-US', {
-      style: 'currency', currency: 'USD', minimumFractionDigits: 2
-    }).format(n || 0);
+    const fmtUsd = (n) => hideNominal
+      ? '$•••••'
+      : new Intl.NumberFormat('en-US', {
+          style: 'currency', currency: 'USD', minimumFractionDigits: 2
+        }).format(n || 0);
 
     function formatRupiahInput(val) {
       const digits = String(val || '').replace(/\D/g, '');
@@ -1089,20 +1137,8 @@
       }
     }
 
-    function onDataLoaded(data) {
-      appState = data;
-      activeFileId = data.settings.activeFileId;
-      localStorage.setItem('dq_file_id', activeFileId);
-      setLoading(false);
-
-      syncYearSelects(data.availableFiles || [], activeFileId);
-      document.getElementById('sheetTitleLabel').textContent = data.settings.sheetTitle;
-      document.getElementById('sideSheetLink').href = data.settings.sheetUrl;
-      document.getElementById('mobSheetLink').href = data.settings.sheetUrl;
+    function updateOverviewKpisAndLabels(data) {
       document.getElementById('sideKurs').textContent = fmtRp(data.settings.kursUsd);
-      document.getElementById('sideUpdate').textContent = 'Update: ' + data.settings.lastUpdate;
-      document.getElementById('modalTargetYear').textContent = 'Target: ' + data.settings.sheetTitle;
-
       document.getElementById('kpiTotalKas').textContent = fmtRp(data.summary.totalKas);
       document.getElementById('kpiKasBank').textContent = 'Bank: ' + fmtRp(data.summary.kasBank);
       document.getElementById('kpiUsd').textContent = fmtUsd(data.summary.saldoUsd);
@@ -1116,6 +1152,22 @@
 
       document.getElementById('uKursPasar').textContent = fmtRp(data.settings.kursPasar);
       document.getElementById('uKursPayPal').textContent = fmtRp(data.settings.kursUsd);
+    }
+
+    function onDataLoaded(data) {
+      appState = data;
+      activeFileId = data.settings.activeFileId;
+      localStorage.setItem('dq_file_id', activeFileId);
+      setLoading(false);
+
+      syncYearSelects(data.availableFiles || [], activeFileId);
+      document.getElementById('sheetTitleLabel').textContent = data.settings.sheetTitle;
+      document.getElementById('sideSheetLink').href = data.settings.sheetUrl;
+      document.getElementById('mobSheetLink').href = data.settings.sheetUrl;
+      document.getElementById('sideUpdate').textContent = 'Update: ' + data.settings.lastUpdate;
+      document.getElementById('modalTargetYear').textContent = 'Target: ' + data.settings.sheetTitle;
+
+      updateOverviewKpisAndLabels(data);
       document.getElementById('uSpread').value = data.settings.paypalSpread;
 
       populateCategories();
@@ -1712,6 +1764,7 @@
     }
 
     (async function initAuth() {
+      updateEyeButtons();
       if (!appPin) {
         document.getElementById('pinOverlay').classList.remove('hidden');
         return;
