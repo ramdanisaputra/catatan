@@ -42,7 +42,7 @@
 </head>
 <body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col lg:flex-row pb-24 lg:pb-0 overflow-x-hidden">
 
-  <!-- PIN Lock Overlay (Dark Theme) -->
+  <!-- PIN Lock Overlay -->
   <div id="pinOverlay" class="fixed inset-0 z-[100] bg-[#060911] flex items-center justify-center p-4">
     <div class="bg-[#0f172a] border border-indigo-500/30 rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center space-y-4">
       <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-950 border border-indigo-500/40 p-2 flex items-center justify-center shadow-md">
@@ -51,7 +51,6 @@
         <span id="pinLogoFallback" class="hidden text-indigo-300 font-extrabold text-xl">D</span>
       </div>
       <div>
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 text-[10px] font-extrabold uppercase tracking-wider mb-1">Mode Gelap</span>
         <h2 class="font-extrabold text-white text-xl tracking-tight">PROJECT TAHUNAN</h2>
         <p class="text-xs text-slate-400 mt-0.5">Masukkan PIN untuk membuka tracker project</p>
       </div>
@@ -65,7 +64,7 @@
           Masuk
         </button>
       </form>
-      <a href="./index.html" class="inline-block text-xs text-slate-400 hover:text-blue-300 underline pt-1">← Kembali ke Finance (Terang)</a>
+      <a href="./index.html" class="inline-block text-xs text-slate-400 hover:text-blue-300 underline pt-1">← Kembali ke Finance</a>
     </div>
   </div>
 
@@ -84,16 +83,18 @@
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
-      <a href="./index.html" title="Kembali ke Finance (Tema Terang)"
-        class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-blue-50 hover:bg-white text-blue-700 transition">
-        💰 Finance
+      <button type="button" onclick="toggleHideNominal()" title="Sembunyikan/Tampilkan Nominal" aria-label="Sembunyikan atau tampilkan nominal"
+        class="btn-eye-toggle p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition"></button>
+      <a href="./index.html" title="Kembali ke Finance" aria-label="Kembali ke Finance"
+        class="p-2 rounded-xl bg-blue-50 hover:bg-white text-blue-700 text-xs flex items-center justify-center transition">
+        💰
       </a>
       <button onclick="lockApp()" title="Kunci Dashboard" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">🔒</button>
       <button onclick="openProjectModal()" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg">+ Baru</button>
     </div>
   </header>
 
-  <!-- Desktop Sidebar (Dark) -->
+  <!-- Desktop Sidebar -->
   <aside class="hidden lg:flex w-64 bg-[#0b1020] border-r border-slate-800/80 text-white flex-col shrink-0 shadow-2xl">
     <div class="px-5 py-5 border-b border-slate-800/80 space-y-3.5">
       <div class="flex items-center gap-3">
@@ -109,18 +110,16 @@
       <!-- Identitas Halaman Besar -->
       <div class="bg-indigo-500/15 border border-indigo-400/30 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
         <div>
-          <span class="block text-[9px] uppercase tracking-widest text-indigo-300 font-bold">Mode Gelap</span>
           <span class="block text-lg font-extrabold tracking-tight text-white leading-tight">PROJECT</span>
           <span class="block text-xs font-bold tracking-wider text-indigo-300 leading-none">TAHUNAN</span>
         </div>
         <span class="text-2xl">🚀</span>
       </div>
 
-      <!-- Tombol Kembali ke Finance (Tema Terang) -->
-      <a href="./index.html"
-        class="w-full py-2.5 px-3 rounded-xl bg-[#f0f5ff] hover:bg-white border border-blue-200 text-[#0b1f3a] text-xs font-bold flex items-center justify-between transition shadow-sm">
-        <span>💰 Finance (Kas)</span>
-        <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Terang →</span>
+      <!-- Tombol Kembali ke Finance -->
+      <a href="./index.html" title="Kembali ke Finance" aria-label="Kembali ke Finance"
+        class="w-full py-2.5 px-3 rounded-xl bg-[#f0f5ff] hover:bg-white border border-blue-200 text-[#0b1f3a] text-sm font-bold flex items-center justify-center transition shadow-sm">
+        <span>💰</span>
       </a>
 
       <div>
@@ -175,12 +174,14 @@
           <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold uppercase tracking-wider shadow-sm shadow-indigo-900/50">
             🚀 PROJECT TAHUNAN
           </span>
-          <span class="text-[11px] font-semibold text-slate-400">Omset, Profit &amp; Sedekah • Tema Gelap</span>
+          <span class="text-[11px] font-semibold text-slate-400">Omset, Profit &amp; Sedekah</span>
         </div>
         <h1 id="pageTitle" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Ringkasan Project</h1>
         <p id="pageSub" class="text-xs sm:text-sm text-slate-400 mt-0.5">Rekap nilai kontrak, budget masuk, biaya produksi, bonus &amp; real profit.</p>
       </div>
-      <div class="hidden lg:flex items-center gap-3">
+      <div class="hidden lg:flex items-center gap-2.5">
+        <button type="button" onclick="toggleHideNominal()" title="Sembunyikan/Tampilkan Nominal" aria-label="Sembunyikan atau tampilkan nominal"
+          class="btn-eye-toggle p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-indigo-300 hover:bg-slate-800 flex items-center justify-center transition"></button>
         <button onclick="loadData()" class="px-4 py-2.5 text-xs font-semibold rounded-xl border border-slate-700 bg-slate-900 text-indigo-300 hover:bg-slate-800 transition">
           ↻ Sync Data
         </button>
@@ -201,7 +202,7 @@
         <div class="bg-gradient-to-br from-indigo-600 to-violet-800 text-white rounded-2xl p-5 shadow-lg shadow-indigo-950/50 min-w-0">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-100">Total Real Profit</p>
           <p id="kpiProfit" class="text-2xl font-extrabold mt-1.5 break-words">Rp 0</p>
-          <p id="kpiSedekahTarget" class="text-xs text-indigo-100/90 mt-1">Sedekah 2,5%: Rp 0</p>
+          <p id="kpiSedekahTarget" class="text-xs text-indigo-100/90 mt-1">Sedekah 2,5% (Lunas): Rp 0</p>
         </div>
         <div class="bg-[#0f172a] rounded-2xl border border-slate-800 p-5 shadow-sm min-w-0">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Omset (Nilai Kontrak)</p>
@@ -341,8 +342,8 @@
       <div class="bg-gradient-to-r from-emerald-950 to-slate-900 border border-emerald-500/30 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Perhitungan Lintas Tahun</p>
-          <h2 class="text-lg font-extrabold text-white mt-0.5">Sedekah Ramadhan (2,5% dari Real Profit)</h2>
-          <p class="text-xs text-slate-300 mt-1">Catat realisasi pembayaran kapan saja (misal Ramadhan tahun berikutnya). Opsi centang tersedia untuk sekaligus mencatat ke pengeluaran <span class="font-semibold text-blue-300">Finance</span>.</p>
+          <h2 class="text-lg font-extrabold text-white mt-0.5">Sedekah Ramadhan (2,5% dari Real Profit Project Lunas)</h2>
+          <p class="text-xs text-slate-300 mt-1">Project berstatus <strong>Belum Lunas / Draft</strong> otomatis tidak dihitung ke kewajiban sedekah. Mendukung input sedekah non-project (pembelian alat / sumber lainnya).</p>
         </div>
         <button onclick="openSedekahModal()" class="shrink-0 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg transition">
           + Catat Sedekah
@@ -362,6 +363,7 @@
               <tr>
                 <th class="px-4 py-3">Tanggal</th>
                 <th class="px-3 py-3">Untuk Profit</th>
+                <th class="px-3 py-3">Sumber / Kategori</th>
                 <th class="px-3 py-3">Keterangan</th>
                 <th class="px-3 py-3 text-center">Masuk Finance</th>
                 <th class="px-4 py-3 text-right">Nominal</th>
@@ -375,7 +377,7 @@
     </section>
   </main>
 
-  <!-- Mobile Bottom Nav (Dark) -->
+  <!-- Mobile Bottom Nav -->
   <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0b1020] border-t border-slate-800 px-1 py-1.5 flex justify-around items-center text-[10px]">
     <button data-mob="overview" onclick="goPage('overview')" class="mob-btn mob-active flex flex-col items-center gap-0.5 px-2 py-1">
       <span class="text-base">📊</span><span>Ringkas</span>
@@ -461,7 +463,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-400 mb-1">Status Pembayaran</label>
-            <select id="pStatus" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2">
+            <select id="pStatus" onchange="onProjectStatusChange()" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2">
               <option value="Belum Lunas">Belum Lunas</option>
               <option value="Lunas">Lunas</option>
               <option value="Draft">Draft</option>
@@ -475,6 +477,9 @@
             </select>
           </div>
         </div>
+        <p id="pSedekahRuleHint" class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 hidden">
+          Selama status bukan <strong>Lunas</strong>, nilai <strong>Sedekah_Nominal</strong> otomatis dikosongkan / tidak ikut masuk antrean kewajiban sedekah.
+        </p>
         <div>
           <label class="block text-xs font-medium text-slate-400 mb-1">Deskripsi / Catatan</label>
           <textarea id="pDesc" rows="2" placeholder="Catatan singkat project..." class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2"></textarea>
@@ -492,7 +497,7 @@
 
   <!-- Modal Catat Sedekah -->
   <div id="sedekahModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#0f172a] border border-emerald-500/30 rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+    <div class="bg-[#0f172a] border border-emerald-500/30 rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-emerald-950/40">
         <div>
           <h3 class="font-bold text-white">Catat Pembayaran Sedekah</h3>
@@ -509,6 +514,21 @@
           <div>
             <label class="block text-xs font-medium text-slate-400 mb-1">Tanggal Bayar</label>
             <input id="sTanggal" type="date" required class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Sumber</label>
+            <select id="sSumber" onchange="onSedekahSourceChange()" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2">
+              <option value="Project">Project</option>
+              <option value="Pembelian Alat">Pembelian Alat</option>
+              <option value="Lainnya">Sumber Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Kategori</label>
+            <input id="sKategori" type="text" required value="Sedekah Profit 2,5%" placeholder="Contoh: Pembelian Alat / Lainnya"
+              class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2" />
           </div>
         </div>
         <div>
@@ -545,6 +565,45 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxABchtKhCoIZZ2g1cPfXPD7ZZkpN8MyGBeAihLBHcj5WKxMrMRRody8kYJ8f1Rhdyq/exec';
 
+    const HIDE_NOMINAL_KEY = 'dq_hide_nominal';
+    const EYE_OPEN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF_SVG = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.584 10.587A2 2 0 0013.414 13.41M9.88 4.24A9.956 9.956 0 0112 4c4.478 0 8.268 2.943 9.543 7a9.97 9.97 0 01-4.132 5.411M6.228 6.228A9.969 9.969 0 002.458 12c1.274 4.057 5.065 7 9.542 7 1.48 0 2.885-.322 4.15-.899"/></svg>';
+
+    let hideNominal = localStorage.getItem(HIDE_NOMINAL_KEY) === 'true';
+
+    function updateEyeButtons() {
+      document.querySelectorAll('.btn-eye-toggle').forEach(btn => {
+        btn.innerHTML = hideNominal ? EYE_OFF_SVG : EYE_OPEN_SVG;
+        btn.title = hideNominal ? 'Tampilkan Nominal' : 'Sembunyikan Nominal';
+        btn.setAttribute('aria-pressed', hideNominal ? 'true' : 'false');
+      });
+    }
+
+    function toggleHideNominal() {
+      hideNominal = !hideNominal;
+      localStorage.setItem(HIDE_NOMINAL_KEY, hideNominal ? 'true' : 'false');
+      updateEyeButtons();
+      if (projState) {
+        renderOverview();
+        renderProjectsTable();
+        renderMonthlyProfit();
+        renderSedekahPage();
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === HIDE_NOMINAL_KEY) {
+        hideNominal = e.newValue === 'true';
+        updateEyeButtons();
+        if (projState) {
+          renderOverview();
+          renderProjectsTable();
+          renderMonthlyProfit();
+          renderSedekahPage();
+        }
+      }
+    });
+
     let appPin = sessionStorage.getItem('dq_pin') || '';
     let activePage = 'overview';
     let selectedYear = 'ALL';
@@ -555,12 +614,14 @@
       overview: ['Ringkasan Project', 'Rekap nilai kontrak, budget masuk, biaya produksi, bonus & real profit.'],
       list: ['Daftar Project', 'Kelola seluruh project per tahun lengkap dengan status sync #tag Finance.'],
       monthly: ['Profit Bulanan', 'Perhitungan profit cash-basis murni dari transaksi Finance per tahun.'],
-      sedekah: ['Sedekah Ramadhan 2,5%', 'Kewajiban sedekah dari real profit dan riwayat pembayarannya lintas tahun.']
+      sedekah: ['Sedekah Ramadhan 2,5%', 'Kewajiban sedekah dari real profit project Lunas dan riwayat pembayarannya lintas tahun.']
     };
 
-    const fmtRp = (n) => new Intl.NumberFormat('id-ID', {
-      style: 'currency', currency: 'IDR', minimumFractionDigits: 0
-    }).format(Math.round(n || 0));
+    const fmtRp = (n) => hideNominal
+      ? 'Rp •••••••'
+      : new Intl.NumberFormat('id-ID', {
+          style: 'currency', currency: 'IDR', minimumFractionDigits: 0
+        }).format(Math.round(n || 0));
 
     function escapeHtml(str) {
       return String(str || '')
@@ -576,6 +637,20 @@
 
     function parseRupiahInput(val) {
       return Number(String(val || '').replace(/\./g, '').replace(/[^0-9-]/g, '')) || 0;
+    }
+
+    function getLunasProfitForYear(year) {
+      if (!projState || !projState.projectsByYear) return 0;
+      const years = year === 'ALL' ? Object.keys(projState.projectsByYear) : [String(year)];
+      let sum = 0;
+      years.forEach(yr => {
+        (projState.projectsByYear[yr] || []).forEach(p => {
+          if (String(p.status || '').trim().toLowerCase() === 'lunas') {
+            sum += Number(p.realProfit) || 0;
+          }
+        });
+      });
+      return sum;
     }
 
     function setLoading(show, text = 'Memuat data Project Tahunan...') {
@@ -733,9 +808,10 @@
         };
       }
 
-      const targetSedekah = Math.max(0, Math.round((stats.realProfit || 0) * 0.025));
+      const lunasProfit = getLunasProfitForYear(selectedYear);
+      const targetSedekah = Math.max(0, Math.round(lunasProfit * 0.025));
       document.getElementById('kpiProfit').textContent = fmtRp(stats.realProfit);
-      document.getElementById('kpiSedekahTarget').textContent = 'Sedekah 2,5%: ' + fmtRp(targetSedekah);
+      document.getElementById('kpiSedekahTarget').textContent = 'Sedekah 2,5% (Lunas): ' + fmtRp(targetSedekah);
       document.getElementById('kpiOmset').textContent = fmtRp(stats.omset);
       document.getElementById('kpiCount').textContent = `${stats.count || 0} project (${selectedYear === 'ALL' ? 'semua tahun' : selectedYear})`;
       document.getElementById('kpiMasuk').textContent = fmtRp(stats.budgetMasuk);
@@ -907,30 +983,44 @@
     function renderSedekahPage() {
       if (!projState) return;
       const summaries = projState.sedekahSummary || [];
-      document.getElementById('sedekahCards').innerHTML = summaries.map(s => `
-        <div class="bg-[#0f172a] rounded-2xl border ${s.lunas ? 'border-emerald-500/40' : 'border-slate-800'} p-5 space-y-2.5">
+      document.getElementById('sedekahCards').innerHTML = summaries.map(s => {
+        const lunasProfit = getLunasProfitForYear(s.year);
+        const target = Math.max(0, Math.round(lunasProfit * 0.025));
+        const sudah = Number(s.sudahDibayar) || 0;
+        const sisa = Math.max(0, target - sudah);
+        const lunas = target > 0 ? sudah >= target : (sudah >= (Number(s.targetSedekah) || 0));
+        return `
+        <div class="bg-[#0f172a] rounded-2xl border ${lunas ? 'border-emerald-500/40' : 'border-slate-800'} p-5 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-lg font-extrabold text-white">Profit ${s.year}</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.lunas ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${s.lunas ? 'LUNAS' : 'BELUM LUNAS'}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${lunas ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${lunas ? 'LUNAS' : 'BELUM LUNAS'}</span>
           </div>
           <div class="text-xs space-y-1 text-slate-400">
-            <div class="flex justify-between"><span>Real Profit</span><span class="text-slate-200 font-medium">${fmtRp(s.realProfit)}</span></div>
-            <div class="flex justify-between"><span>Kewajiban (2,5%)</span><span class="text-indigo-300 font-bold">${fmtRp(s.targetSedekah)}</span></div>
-            <div class="flex justify-between"><span>Sudah Dibayar</span><span class="text-emerald-400 font-semibold">${fmtRp(s.sudahDibayar)}</span></div>
+            <div class="flex justify-between"><span>Real Profit (Lunas)</span><span class="text-slate-200 font-medium">${fmtRp(lunasProfit)}</span></div>
+            <div class="flex justify-between"><span>Kewajiban (2,5%)</span><span class="text-indigo-300 font-bold">${fmtRp(target)}</span></div>
+            <div class="flex justify-between"><span>Sudah Dibayar</span><span class="text-emerald-400 font-semibold">${fmtRp(sudah)}</span></div>
           </div>
           <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
             <span class="text-[11px] uppercase font-bold text-slate-400">Sisa</span>
-            <span class="text-base font-extrabold ${s.sisaKewajiban > 0 ? 'text-amber-300' : 'text-emerald-400'}">${fmtRp(s.sisaKewajiban)}</span>
+            <span class="text-base font-extrabold ${sisa > 0 ? 'text-amber-300' : 'text-emerald-400'}">${fmtRp(sisa)}</span>
           </div>
-        </div>`).join('');
+        </div>`;
+      }).join('');
 
       const logs = projState.sedekahLog || [];
       document.getElementById('sedekahLogCount').textContent = `${logs.length} catatan`;
       document.getElementById('sedekahLogBody').innerHTML = logs.length
-        ? logs.map(l => `
+        ? logs.map(l => {
+          const sumber = l.sumber || 'Project';
+          const kategori = l.kategori || 'Sedekah Profit 2,5%';
+          return `
           <tr class="hover:bg-slate-800/40">
             <td class="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">${l.tanggalBayar}</td>
             <td class="px-3 py-3 text-xs font-bold text-indigo-300 whitespace-nowrap">${l.tahunProfit}</td>
+            <td class="px-3 py-3 whitespace-nowrap">
+              <span class="block text-xs font-semibold text-white">${escapeHtml(sumber)}</span>
+              <span class="block text-[10px] text-slate-400">${escapeHtml(kategori)}</span>
+            </td>
             <td class="px-3 py-3 text-slate-200">${escapeHtml(l.keterangan)}</td>
             <td class="px-3 py-3 text-center whitespace-nowrap">
               <span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.dicatatDiFinance === 'YA' ? 'bg-blue-500/20 text-blue-300' : 'bg-slate-800 text-slate-400'}">${l.dicatatDiFinance}</span>
@@ -939,8 +1029,19 @@
             <td class="px-3 py-3 text-center whitespace-nowrap">
               <button onclick="removeSedekah(${l.row})" title="Hapus" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/20">🗑️</button>
             </td>
-          </tr>`).join('')
-        : '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada pembayaran sedekah tercatat.</td></tr>';
+          </tr>`;
+        }).join('')
+        : '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Belum ada pembayaran sedekah tercatat.</td></tr>';
+    }
+
+    function onProjectStatusChange() {
+      const status = document.getElementById('pStatus').value;
+      const hint = document.getElementById('pSedekahRuleHint');
+      const isLunas = status === 'Lunas';
+      if (hint) hint.classList.toggle('hidden', isLunas);
+      if (!isLunas) {
+        document.getElementById('pSedekahStatus').value = 'BELUM';
+      }
     }
 
     function openProjectModal() {
@@ -950,6 +1051,7 @@
       document.getElementById('pYear').value = (selectedYear !== 'ALL' ? selectedYear : (projState && projState.availableYears[0]) || new Date().getFullYear());
       document.getElementById('pmTitle').textContent = 'Tambah Project Baru';
       document.getElementById('btnSaveProject').textContent = 'Simpan';
+      onProjectStatusChange();
       document.getElementById('projectModal').classList.remove('hidden');
     }
 
@@ -977,6 +1079,7 @@
 
       document.getElementById('pmTitle').textContent = 'Edit Project';
       document.getElementById('btnSaveProject').textContent = 'Update';
+      onProjectStatusChange();
       document.getElementById('projectModal').classList.remove('hidden');
     }
 
@@ -989,6 +1092,14 @@
       const btn = document.getElementById('btnSaveProject');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
+        const status = document.getElementById('pStatus').value;
+        const isLunas = status === 'Lunas';
+        const budgetMasuk = parseRupiahInput(document.getElementById('pMasuk').value);
+        const biayaProduksi = parseRupiahInput(document.getElementById('pBiaya').value);
+        const bonus = parseRupiahInput(document.getElementById('pBonus').value);
+        const realProfit = budgetMasuk - biayaProduksi - bonus;
+        const sedekahNominal = isLunas ? Math.max(0, Math.round(realProfit * 0.025)) : 0;
+
         await apiCall('saveProject', {
           row: document.getElementById('pRow').value || 0,
           projectId: document.getElementById('pId').value,
@@ -1000,11 +1111,12 @@
           tglMasuk: document.getElementById('pTglMasuk').value,
           deadline: document.getElementById('pDeadline').value,
           nilaiProject: parseRupiahInput(document.getElementById('pNilai').value),
-          budgetMasuk: parseRupiahInput(document.getElementById('pMasuk').value),
-          biayaProduksi: parseRupiahInput(document.getElementById('pBiaya').value),
-          bonus: parseRupiahInput(document.getElementById('pBonus').value),
-          status: document.getElementById('pStatus').value,
-          sedekahStatus: document.getElementById('pSedekahStatus').value,
+          budgetMasuk,
+          biayaProduksi,
+          bonus,
+          status,
+          sedekahNominal,
+          sedekahStatus: isLunas ? document.getElementById('pSedekahStatus').value : 'BELUM',
           deskripsi: document.getElementById('pDesc').value
         });
         closeProjectModal();
@@ -1043,9 +1155,19 @@
       }
     }
 
+    function onSedekahSourceChange() {
+      const sumber = document.getElementById('sSumber').value;
+      const katInput = document.getElementById('sKategori');
+      if (sumber === 'Project') katInput.value = 'Sedekah Profit 2,5%';
+      else if (sumber === 'Pembelian Alat') katInput.value = 'Pembelian Alat';
+      else katInput.value = 'Lainnya';
+    }
+
     function openSedekahModal() {
       document.getElementById('sedekahForm').reset();
       document.getElementById('sTanggal').valueAsDate = new Date();
+      document.getElementById('sSumber').value = 'Project';
+      document.getElementById('sKategori').value = 'Sedekah Profit 2,5%';
       document.getElementById('sFinanceBox').classList.add('hidden');
       document.getElementById('sedekahModal').classList.remove('hidden');
     }
@@ -1067,6 +1189,8 @@
         await apiCall('recordSedekah', {
           tahunProfit: document.getElementById('sYear').value,
           tanggalBayar: document.getElementById('sTanggal').value,
+          sumber: document.getElementById('sSumber').value,
+          kategori: document.getElementById('sKategori').value.trim() || 'Lainnya',
           nominalBayar: nominal,
           keterangan: document.getElementById('sKet').value,
           recordInFinance: document.getElementById('sRecordFinance').checked,
@@ -1095,6 +1219,7 @@
     }
 
     (async function initAuth() {
+      updateEyeButtons();
       if (!appPin) {
         document.getElementById('pinOverlay').classList.remove('hidden');
         return;
