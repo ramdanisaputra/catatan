@@ -225,7 +225,7 @@
       gap: 8px;
     }
 
-    /* KPI GRID (2x2 STYLE LIKE SCREENSHOT) */
+    /* KPI GRID (2x2) */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -267,6 +267,8 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
+      flex-wrap: nowrap;
+      max-width: 100%;
     }
     .toggle-group button {
       border: none;
@@ -276,6 +278,7 @@
       font-size: 12px;
       color: var(--muted);
       cursor: pointer;
+      white-space: nowrap;
     }
     .toggle-group button.active {
       background: var(--accent);
@@ -637,7 +640,7 @@
             <div class="kpi-sub">Klik tab "Perlu Cek" untuk rapikan</div>
           </div>
           <div class="card">
-            <div class="kpi-label">Total Pemasukan (Flip)</div>
+            <div class="kpi-label">Total Pemasukan</div>
             <div id="kpiIn" class="kpi-value in">Rp 0</div>
             <div class="kpi-sub">Transfer antar-kantong tidak dihitung</div>
           </div>
@@ -691,6 +694,14 @@
           </div>
         </div>
 
+        <div class="filter-row">
+          <div class="toggle-group" id="monthlyTypeToggle">
+            <button data-val="ALL" class="active" onclick="setMonthlyType('ALL')">Semua</button>
+            <button data-val="Pemasukan" onclick="setMonthlyType('Pemasukan')">Pemasukan</button>
+            <button data-val="Pengeluaran Riil" onclick="setMonthlyType('Pengeluaran Riil')">Pengeluaran</button>
+          </div>
+        </div>
+
         <div class="card">
           <div class="tx-toolbar">
             <input id="monthlySearch" class="tx-search" type="text" placeholder="Cari merchant di bulan ini..." oninput="renderMonthlyTab()" />
@@ -725,6 +736,14 @@
       <section id="tabSemua" class="hidden">
         <h2 class="page-title">Semua Transaksi</h2>
         <p id="semuaSub" class="page-sub">Pencarian lengkap lintas bulan pada tahun terpilih.</p>
+
+        <div class="filter-row">
+          <div class="toggle-group" id="allTypeToggle">
+            <button data-val="ALL" class="active" onclick="setAllType('ALL')">Semua</button>
+            <button data-val="Pemasukan" onclick="setAllType('Pemasukan')">Pemasukan</button>
+            <button data-val="Pengeluaran Riil" onclick="setAllType('Pengeluaran Riil')">Pengeluaran</button>
+          </div>
+        </div>
 
         <div class="card">
           <div class="tx-toolbar">
@@ -823,7 +842,8 @@
     // URL Web App Google Apps Script (Base64 encoded)
     const GAS_API_URL = atob('aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6WkliYWFRM1dRdUhzYm92QnU4LS1MNzJreHZxTDlZRU9PX01zVkVIQVN3MGVsN3dPSFNrOEVnMVA0cFJjMFpsYy9leGVj');
 
-    const DEFAULT_TYPES = ['Pemasukan', 'Pengeluaran Riil', 'Transfer Internal', 'Tabungan / Investasi', 'Pajak Bank'];
+    const DEFAULT_TYPES = ['Pemasukan', 'Pengeluaran Riil', 'Internal', 'Tabungan', 'Pajak Bank'];
+    const NEUTRAL_TYPES = ['Internal', 'Tabungan', 'Transfer Internal', 'Tabungan / Investasi'];
     const BULAN_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
     const BULAN_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     const CHART_COLORS = ['#ff914d','#3b82f6','#34d399','#a78bfa','#f87171','#fbbf24','#22d3ee','#f472b6','#94a3b8','#a3e635'];
@@ -838,6 +858,8 @@
       transactions: [],
       milikFilter: 'Pribadi',
       kantongFilter: 'ALL',
+      monthlyTypeFilter: 'ALL',
+      allTypeFilter: 'ALL',
       selectedMonth: '',
       monthlyOnlyWarn: false,
       allLimit: 30,
@@ -932,7 +954,7 @@
       state.years = data.years || [];
       state.year = data.year;
       state.categories = data.categories || [];
-      state.types = data.types || DEFAULT_TYPES;
+      state.types = data.types && data.types.length ? [...new Set([...data.types, ...DEFAULT_TYPES])] : DEFAULT_TYPES;
       state.transactions = (data.transactions || []).map(t => ({
         ...t,
         bulan: normalizeMonthKey(t.bulan, t.tanggal)
@@ -1024,6 +1046,23 @@
       renderAll();
     }
 
+    function setMonthlyType(val) {
+      state.monthlyTypeFilter = val;
+      document.querySelectorAll('#monthlyTypeToggle button').forEach(b => {
+        b.classList.toggle('active', b.dataset.val === val);
+      });
+      renderMonthlyTab();
+    }
+
+    function setAllType(val) {
+      state.allTypeFilter = val;
+      state.allLimit = 30;
+      document.querySelectorAll('#allTypeToggle button').forEach(b => {
+        b.classList.toggle('active', b.dataset.val === val);
+      });
+      renderSemuaTab();
+    }
+
     function onKantongChange(val) {
       state.kantongFilter = val;
       ['kantongFilterSummary', 'kantongFilterMonthly', 'kantongFilterAll'].forEach(id => {
@@ -1044,7 +1083,7 @@
     function buildTxCard(t) {
       const incomplete = isIncomplete(t);
       const isIn = t.tipe === 'Pemasukan';
-      const isNeutral = t.tipe === 'Transfer Internal' || t.tipe === 'Tabungan / Investasi';
+      const isNeutral = NEUTRAL_TYPES.includes(t.tipe);
       const amtClass = isNeutral ? 'neutral' : (isIn ? 'in' : 'out');
       const sign = isNeutral ? '' : (isIn ? '+' : '-');
       const catOpts = state.categories.map(c =>
@@ -1274,6 +1313,7 @@
       const q = document.getElementById('monthlySearch').value.trim().toLowerCase();
       const filtered = monthItems
         .filter(t => {
+          if (state.monthlyTypeFilter !== 'ALL' && t.tipe !== state.monthlyTypeFilter) return false;
           if (state.monthlyOnlyWarn && !isIncomplete(t)) return false;
           if (q && !(t.merchant + ' ' + t.detail + ' ' + t.kategori + ' ' + t.catatan).toLowerCase().includes(q)) return false;
           return true;
@@ -1319,7 +1359,11 @@
       const sortDir = document.getElementById('allSort').value;
 
       const filtered = scoped
-        .filter(t => !q || (t.merchant + ' ' + t.detail + ' ' + t.kategori + ' ' + t.catatan).toLowerCase().includes(q))
+        .filter(t => {
+          if (state.allTypeFilter !== 'ALL' && t.tipe !== state.allTypeFilter) return false;
+          if (q && !(t.merchant + ' ' + t.detail + ' ' + t.kategori + ' ' + t.catatan).toLowerCase().includes(q)) return false;
+          return true;
+        })
         .sort((a, b) => sortDir === 'ASC' ? a.tanggal.localeCompare(b.tanggal) : b.tanggal.localeCompare(a.tanggal));
 
       const shown = filtered.slice(0, state.allLimit);
